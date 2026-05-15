@@ -1,0 +1,43 @@
+I need to build a Quote Benchmarking feature into the existing plan analysis tool. Every time a broker uploads and parses a quote, that quote's data gets stored in a benchmarking pool. Future quotes are then scored against comparable historical quotes from that pool.
+Data model — add a quote_benchmarks table to the Drizzle schema with these fields:
+
+id, created_at, effective_date
+carrier (string — UHC, BCBSAZ, Aetna, Cigna, etc.)
+plan_type (medical, dental, vision, life)
+plan_name (string)
+funding_type (enum: fully_insured, level_funded, self_funded)
+group_size (integer — total enrolled employees)
+group_size_band (enum: 2_10, 11_25, 26_50, 51_100, 101_250, 250_plus)
+industry (string, optional)
+state (2-letter code)
+county (string — important for fully insured rating)
+age_band_avg (decimal — average age of group, relevant for fully insured)
+tier_ee_rate, tier_esp_rate, tier_ech_rate, tier_fam_rate (decimals)
+monthly_total_premium (decimal)
+rate_increase_pct (decimal — renewal increase percentage, nullable for new groups)
+broker_id, group_id (foreign keys — for internal use, never exposed in benchmarking output)
+
+Rating context logic — this is important:
+Benchmarking comparisons must account for how groups are actually rated:
+
+Fully insured (2–50): Rated on age and zip/county. Comparable groups = same carrier, same plan type, same state, same county or adjacent, similar age band average (within 3 years), same group size band. Rate increases on renewal are largely driven by age/zip changes and carrier book performance, not individual claim history.
+Level-funded (typically 10–100, varies by carrier): Has a claims component but still uses a manual rate as a ceiling. Comparable groups = same carrier, same plan type, same state, same group size band, same funding type. Rate increases more reflective of the carrier's level-funded pool than individual risk at smaller sizes.
+Large group / ASO (51+, especially 100+): Increases are experience-rated — driven by the group's own claims history. Benchmarking here should be clearly flagged as directional only, not prescriptive, since two 200-life groups with different claim histories are not truly comparable. Surface the benchmark but add a caveat label: "Large group rates are experience-rated — use as directional reference only."
+
+Benchmarking output — when a plan analysis runs, add a benchmark panel to the results with:
+
+Percentile rank of the submitted rate vs comparable quotes in the pool (e.g. "This rate is in the 68th percentile — higher than 68% of comparable quotes")
+Median rate for comparable groups
+Sample size disclosure ("Based on 34 comparable groups in AZ") — always show this so brokers know how much weight to give it
+Carrier comparison note if data supports it ("BCBSAZ has come in lower than UHC for this profile in 6 of the last 8 comparable submissions")
+If pool is too thin (fewer than 5 comparable quotes), show: "Not enough comparable data yet — this benchmark will improve as more quotes are processed"
+
+Privacy / competitive sensitivity:
+
+Never expose which specific broker or group a benchmark data point came from
+Aggregate only — no individual quote details surfaced to other brokers
+Admin (Patrick) can see full benchmark pool with broker/group attribution for internal analysis
+
+Integration point:
+Hook into the existing quote parsing flow — after a quote is successfully parsed and saved, automatically write the relevant fields to quote_benchmarks. No broker action required, it happens in the background.
+Build the Drizzle schema first, then the benchmark calculation service, then the API route, then the UI panel component that renders inside the existing plan analysis output view. Use shadcn/ui Card and Badge components for the benchmark panel. Keep the visual style consistent with the existing plan analysis UI.

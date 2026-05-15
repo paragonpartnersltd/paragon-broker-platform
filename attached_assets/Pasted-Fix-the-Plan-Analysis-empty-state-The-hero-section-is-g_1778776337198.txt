@@ -1,0 +1,22 @@
+Fix the Plan Analysis empty state. The hero section is good — preserve it. The problems are below the hero. Apply these fixes:
+1. Remove the six informational cards entirely.
+The "01 Upload → 02 Normalize → 03 Recommend" flow row and the "Side-by-side comparison / Savings at a glance / AI recommendation" feature row are marketing copy that looks like UI. Brokers don't need to be sold on what the page does — they need to upload files. Delete both rows.
+2. If you must keep onboarding context, replace with one quiet line.
+Below the upload buttons, a single muted line: Paragon parses 200+ carrier formats. Average analysis time: 12 seconds. That's it. One sentence of social proof, not six cards.
+3. Unify primary button color.
+Upload Renewal is currently purple; Push to Sold (in filled-state UI) was previously green; now charcoal. Pick ONE primary color and apply it everywhere. Recommend: charcoal #1A1A1A for primary actions across the entire app. Reserve purple #7F77DD only for AI-generated elements (the "AI:" pill, the "Ready when you are" accent if kept, the sparkle icon).
+4. Top-of-page spacing.
+32px padding above the breadcrumb. 24px between breadcrumb and H1 block. 32px between metadata line and the hairline divider. 48px between divider and the hero card.
+5. Remove the "Ready when you are" pill.
+Marketing voice. The H1 "Add plans to start analyzing" already conveys the empty state. Delete the pill.
+6. Hide the Export button when there's nothing to export.
+An empty-state page can't export anything. Move Export into a kebab menu or hide it entirely until there's content. This also reduces top-right button clutter.
+7. Plan comparison preview card cleanup.
+
+Remove the three traffic-light dots top-left (skeuomorphic, no function)
+Change "PLAN COMPARISON" label to "Live preview" in 11px gray, or remove
+Change "BEST" badge to "AI pick" with a small sparkle icon, matching the language of the pill below
+The animation should cycle through 4–6 carriers, pausing for 3s on each, with the "AI pick" badge moving to whichever carrier is currently lowest cost. Stops permanently on first user interaction with any upload control. Respects prefers-reduced-motion.
+
+8. Upload affordance.
+Make the entire hero card a drag-and-drop target. When a broker drags a file over the page, show a full-card dashed border and a "Drop to upload" overlay. The Upload buttons stay as fallback for click-to-br

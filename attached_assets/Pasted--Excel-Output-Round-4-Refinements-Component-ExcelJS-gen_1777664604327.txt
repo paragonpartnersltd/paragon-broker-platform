@@ -1,0 +1,80 @@
+# Excel Output — Round 4 Refinements
+
+**Component:** ExcelJS-generated spreadsheet output from Plan Analysis feature (Paragon OS)
+**Reference file:** Arizona Baptist — Plan Analysis (Vision tab, current build)
+**Context:** The masthead, sizing, footer, and most visual treatments are now strong. This round addresses two remaining issues with column header color treatment that's creating visual noise without adding meaning.
+
+---
+
+## Priority 1 — Remove the multi-color Alternative tags at the top of the carrier columns
+
+**Problem:** The colored pills behind "Alternative 1" (green), "Alternative 2" (yellow), "Alternative 3" (pink/red), and "Alternative 4" (blue) are creating two problems:
+
+1. **Redundant signaling:** The recommendation status is already being communicated through the subtle green tint on data cells in the recommended alternative column. The green pill on top of green-tinted data cells is double-coding the same signal.
+2. **False meaning:** The yellow/pink/blue tags on non-recommended alternatives imply a ranking system or category meaning that doesn't actually exist. They're just sequential alternatives, but the color variety suggests "good/warning/bad/neutral" or some similar hierarchy. Brokers will read meaning into colors that the data doesn't support.
+
+**Fix:**
+- Remove all colored backgrounds from the Alternative carrier column header cells
+- Use a single, consistent neutral treatment for all carrier column headers regardless of position or recommendation status:
+  - Background: white or very light gray (~3% opacity)
+  - Text: Aptos 11pt Bold, dark navy color (matching section headers)
+  - Border: thin neutral gray bottom border to separate from data zone
+- Keep the recommendation signaling exclusively in the data zone treatment:
+  - The recommended alternative column retains its subtle green tint on data cells
+  - Add a small green accent border on the LEFT edge of the recommended column (2-3px wide, full height of the data zone) to clearly mark it as the recommendation
+  - Optionally add a small "★ Recommended" badge inline within the column header text itself, in dark green text — much smaller visual treatment than the current colored pill
+- All other Alternative columns get identical neutral treatment — they're peers, not ranked
+
+**Result:** Column headers read as clean, professional, and consistent. The recommendation signal is communicated through data-cell tinting + accent border, not through competing color codes.
+
+---
+
+## Priority 2 — Normalize the Current/Renewal column unit treatment
+
+**Problem:** The Current and Renewal sub-columns currently have a gray background tint that makes them feel de-emphasized or "previous state" — like deprecated data. But the incumbent is the baseline against which every alternative is being compared. It should feel neutral and equal in visual weight to the alternative columns, not pushed to the background.
+
+**Fix:**
+- Remove the gray background tint from the Current and Renewal sub-columns
+- Apply the same neutral data-cell treatment used in the alternative columns: white or very light blue alternating row stripes (zebra striping) to aid readability, matching whatever pattern is used in the alternative columns
+- The Current/Renewal column unit should visually read as "the carrier we're comparing to" — neutral, present, and equal in weight to the alternatives
+- The carrier logo treatment above (Unum, Guardian, Principal, etc.) and the unified header label spanning Current + Renewal sub-columns is already correct — keep that as is
+- The "Current" and "Renewal" sub-labels under the carrier logo should remain, but match the typographic treatment used for "Alternative 1," "Alternative 2," etc. — same font, weight, color, alignment
+
+**Visual result:** All five carrier column units (Unum incumbent, Guardian Alt 1, VSP Alt 2, Principal Alt 3, Alt 4) read as visually equivalent peers, with the only differentiation being:
+- The recommended alternative gets the subtle green data-cell tint + left accent border
+- Everything else is uniform clean white/light treatment
+
+---
+
+## Why This Matters
+
+The current color treatment is trying to do too much work in the header zone. The principle to apply: **let the data tell the story, not the chrome.**
+
+The strongest comparison spreadsheets are visually quiet at the carrier column level and let differences in the data itself be where the eye goes. Right now, the colored tags create the visual impression of a children's worksheet rather than a serious financial deliverable. Removing the color noise will make the actual financial data (premiums, deltas, savings) read with more authority.
+
+---
+
+## What's Working — Don't Touch
+
+- Carrier logos at top — clean and well-sized
+- Section header rows (CARRIER INFO, PLAN DESIGN, ENROLLMENT & RATES, PREMIUM SUMMARY) with dark navy bg and white text
+- Premium Summary emphasis — the green/red color coding on % vs Current and $ vs Current rows is exactly right
+- Light blue/gray alternating row treatment in the body data — works well, aids scannability
+- Em-dash treatment for empty cells
+- Footer treatment ("Acrisure · Confidential · Generated: May 1, 2026")
+- Masthead sizing and typography — strong
+- Overall sizing/zoom feel — much improved from prior round
+
+---
+
+## Suggested Build Order
+
+1. Remove the colored Alternative tags first — single clean change with immediate visual impact
+2. Normalize the Current/Renewal treatment second — removes the last visual noise from the column header zone
+3. Confirm the recommendation signaling still reads clearly with the new neutral treatment — if not, strengthen the green accent border or add the "★ Recommended" inline badge to make sure brokers don't lose the recommendation visibility
+
+---
+
+## Open Question
+
+After removing the colored Alternative tags, the recommended column will rely entirely on data-cell tinting + accent border to signal its status. Is that signal strong enough on its own, or should the recommended column header retain a small differentiated treatment (like a thin green underline or a small ★ icon) to ensure the recommendation status is unmissable at a glance? Worth testing both versions and choosing based on what reads more clearly.

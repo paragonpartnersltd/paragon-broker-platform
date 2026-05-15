@@ -1,0 +1,310 @@
+Refactor the UI/UX of the entire application to match the attached Paragon mockups exactly.
+
+This is not a partial redesign. This is a **full aesthetic system update**. All pages must follow the same visual language, spacing, and hierarchy.
+
+Do not reinterpret, simplify, or fallback to generic SaaS UI patterns. Match the tone and structure of the mockups.
+
+---
+
+# DESIGN PRINCIPLES
+
+The product should feel like:
+
+* Premium SaaS (Stripe / Linear quality)
+* Calm, spacious, high-trust
+* Broker-first decision tool (not admin software)
+* Focused on outcomes, not data density
+
+Avoid:
+
+* Dense dashboards
+* Heavy borders
+* Boxy layouts
+* Instructional or onboarding-heavy UI
+* Generic “template SaaS” patterns
+
+---
+
+# GLOBAL STYLE SYSTEM
+
+## Typography
+
+* Use **Inter** across the entire app
+* Establish hierarchy:
+
+  * Large numbers (pricing): bold, dominant
+  * Headings: medium-bold
+  * Labels / metadata: muted and smaller
+* Avoid equal-weight text blocks
+
+---
+
+## Color System
+
+Primary:
+
+* Purple: #5333FC (primary CTA)
+
+Success / positive:
+
+* Soft green tones (mint, not saturated)
+
+Backgrounds:
+
+* White / very light gray
+* Occasional soft mint tint for hero sections
+
+Avoid:
+
+* Bright or harsh colors
+* Too many competing colors
+* Red except for true negative deltas
+
+---
+
+## Spacing
+
+* Increase whitespace globally (~15–25%)
+* Use generous padding inside all containers
+* Avoid tight stacking of elements
+* Let sections breathe
+
+---
+
+## Containers
+
+* Rounded corners (16–24px)
+* Very subtle borders
+* Minimal shadows (or none)
+* Avoid heavy card outlines
+
+---
+
+# CORE UI PATTERNS
+
+## 1. HERO SECTIONS (CRITICAL)
+
+Every major page (Plan Analysis, Dashboard, etc.) must have a **single dominant hero section**.
+
+### Structure:
+
+* Large horizontal container
+* Two-column layout
+* Left = primary message / decision
+* Right = supporting context
+
+### Background:
+
+* Soft tinted background (light mint or neutral)
+* Include **translucent geometric wedge shape**:
+
+  * angled
+  * low opacity
+  * implemented via clip-path
+  * sits behind content
+  * points toward supporting content
+
+### Behavior:
+
+* Pre-data state → “Ready / Add / Start”
+* Post-data state → “Recommended / Result”
+
+Never mix onboarding and results in the same hero.
+
+---
+
+## 2. CONTENT HIERARCHY
+
+Every screen must follow:
+
+1. Hero (decision or action)
+2. Supporting insights (lightweight)
+3. Detailed content (cards, lists, tables)
+
+Avoid:
+
+* multiple competing sections at the top
+* equal-weight components
+
+---
+
+## 3. CARDS
+
+Cards must be simplified.
+
+### Show ONLY:
+
+* Primary metric (price, result, etc.)
+* 1–2 supporting stats
+
+### Hide:
+
+* excess fields
+* dense labels
+* unnecessary metadata
+
+Use:
+
+* clean spacing
+* large numbers
+* minimal text
+
+---
+
+## 4. TEXT STYLE
+
+Convert all long-form explanations into:
+
+* short lines
+* scanable bullets
+* no paragraphs
+
+Example:
+
+WRONG:
+“While Guardian offers flexibility…”
+
+CORRECT:
+
+* Lowest annual cost
+* PPO network access
+* 12-month rate stability
+
+---
+
+## 5. BUTTON SYSTEM
+
+Primary:
+
+* Filled purple (#5333FC)
+* White text
+* Rounded
+
+Secondary:
+
+* White background
+* Subtle purple border
+* Purple text
+
+Tertiary:
+
+* Text only
+
+Never give all buttons equal visual weight.
+
+---
+
+## 6. REMOVE THESE PATTERNS
+
+Globally eliminate:
+
+* dashed upload boxes as primary UI
+* multi-box “onboarding sections”
+* instructional paragraphs
+* duplicated containers
+* overly dense tables
+
+---
+
+# PAGE-SPECIFIC RULES
+
+## Plan Analysis (critical page)
+
+### Before data:
+
+* Use hero with:
+
+  * “Add Plans to Start Analyzing”
+  * Upload CTA
+  * wedge background
+  * minimal right-side placeholder
+
+### After data:
+
+* Replace hero with recommendation
+* Show:
+
+  * carrier
+  * price (dominant)
+  * savings
+  * 4 short bullets max
+
+Remove:
+
+* upload boxes from main content
+* instructional text
+
+---
+
+## List / Index Pages
+
+Replace tables with:
+
+* horizontal cards or structured rows
+
+Each item should show:
+
+* name
+* key outcome (savings, recommendation)
+* minimal metadata
+* clear action button
+
+Make it feel like:
+
+* pipeline
+* active work
+* not a database
+
+---
+
+## Dashboard
+
+Prioritize:
+
+* what needs attention
+* what drives revenue
+* what’s moving
+
+De-emphasize:
+
+* raw metrics without context
+
+---
+
+# INTERACTION PHILOSOPHY
+
+The UI should always answer:
+
+“What should I do next?”
+
+Not:
+“What data am I looking at?”
+
+---
+
+# IMPLEMENTATION RULE
+
+If current components conflict with this system:
+
+* override them
+* do not reuse default styles
+
+If necessary:
+
+* rebuild components from scratch to match mockups
+
+---
+
+# FINAL GOAL
+
+The entire application should feel:
+
+* consistent across all pages
+* calm and premium
+* decision-focused
+* lighter, faster, and more intentional
+
+Not like:
+
+* a traditional insurance tool
+* a generic admin dashboard

@@ -1,0 +1,48 @@
+Replace the animated carrier carousel with a static sample comparison matrix that mirrors the existing Replit-hosted spreadsheet export.
+Critical setup step before building: Generate a real comparison export from the Replit backend using sample medical data. This export is the visual source of truth — the preview must match its layout, typography, color treatment, section banding, column spacing, and header styling. Do not approximate from memory or design intuition. Pull a real file first.
+Content — use medical carriers, not dental.
+Header row across the top: 5-6 medical carrier logos as column headers. Use the carriers most common to the target market — recommend: Blue Cross Blue Shield, UnitedHealthcare, Aetna, Cigna, Humana, Kaiser Permanente. If logo licensing isn't resolved, fall back to 24px colored circle monograms (BC, UH, AE, CI, HU, KP) using each carrier's established brand color.
+First column: medical benefit categories down the left side. Use the categories that appear on Paragon's actual medical export — typical structure includes:
+
+Plan details (Plan type, Network, Out-of-network coverage)
+Deductibles (Individual, Family, In-network vs. out-of-network split)
+Out-of-pocket maximums (Individual, Family)
+Coinsurance (In-network / Out-of-network columns)
+Office visit copays (PCP, Specialist, Urgent care, ER)
+Prescription drug tiers (Tier 1, Tier 2, Tier 3, Specialty)
+Hospital services (Inpatient, Outpatient)
+Preventive care
+Rate guarantee
+
+Visual treatment — match the Replit export exactly. Reference the existing export for:
+
+Font family used in the export (likely Inter or a system sans-serif — match it precisely)
+Section header bands (dark blue/navy full-width rows with white uppercase tracked text dividing benefit categories — replicate the exact hex value)
+Cell padding and row height
+Data cell typography (size, weight, alignment)
+Border treatment (light gray hairlines between rows, slightly heavier verticals between carriers)
+"DENTAL" / "MEDICAL" section label styling in the top-left
+Any IN/OUT network sub-column treatment
+
+What to add for the preview context (not part of the export itself):
+
+One column subtly highlighted as the AI pick: light green tint background overlay (#E1F5EE at 30% opacity), with a small "AI pick" pill floating at the top of that column. This is a preview-only addition — does not exist in the raw export.
+Soft fade at the bottom of the matrix (linear gradient to transparent over the last 60px) suggesting more content below without actually rendering it. The full export has many more rows; the preview shows only the top 8-10.
+Container framing: wrap the matrix in a subtle device/window chrome (1px border, slight shadow, 12px radius) so it's clearly understood as a sample artifact, not the live page.
+Below the matrix, one line in --color-text-secondary: Sample analysis · BCBS Gold recommended — saves $42,800/yr vs. current (use realistic medical-scale numbers, not dental-scale).
+"Sample analysis" label in the top-left of the container at 11px tracked uppercase.
+
+Add an opt-in demo video below the matrix.
+
+Small inline link: ▶ Watch how it works (30s)
+Click opens an inline expanding lightbox, not a modal overlay
+Video poster frame matches the static matrix exactly for visual continuity
+Video content: drag a medical SBC or carrier PDF → parse animation → matrix populates → AI recommendation surfaces
+Muted by default, captions on by default, no autoplay
+Host on Mux, Cloudflare Stream, or Wistia (avoid YouTube embed for branding reasons)
+
+What to remove:
+
+The animated carrier carousel entirely (no rotation, no fade transitions between carriers)
+The "Live preview" label — replaced with "Sample analysis"
+The standalone "AI: [carrier] saves $X/yr" pill below the card — that info is now inline beneath the matrix

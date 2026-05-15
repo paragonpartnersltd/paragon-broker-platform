@@ -1,0 +1,87 @@
+# Excel Output — Round 7 Refinements
+
+**Component:** ExcelJS-generated spreadsheet output from Plan Analysis feature (Paragon OS)
+**Reference file:** Plan Analysis (Dental tab, current build)
+**Context:** Vertical border lines are appearing on the left edge of the data zone and on the recommended column, creating visual noise that reads as page breaks or hard dividers rather than intentional design elements.
+
+---
+
+## Priority 1 — Remove the vertical line on the left edge of the data zone
+
+**Problem:** A thin vertical line appears between column A (row labels) and column B (Current sub-column), running down the height of the spreadsheet. It's intermittent — appearing across some sections and breaking across others — which makes it read as a print/page break artifact rather than an intentional border.
+
+**Fix:**
+- Audit all border properties applied to column A cells and column B cells in the data zone
+- Remove any explicit `border: { right: ... }` properties on column A cells and any `border: { left: ... }` properties on column B cells
+- The transition from row labels (column A) to data (column B) should be communicated through the natural cell spacing and the zebra striping pattern alone — no explicit border line needed
+- Check whether this border is being inherited from a default style or applied per cell during export. If applied per cell, remove from the styling logic. If inherited from a default style or worksheet-level setting, override with `border: { left: { style: 'none' }, right: { style: 'none' } }` on the relevant cells
+
+---
+
+## Priority 2 — Soften or remove the recommended column's green accent border
+
+**Problem:** The bright green vertical line running down the left edge of the recommended Alternative column was added in earlier rounds to signal recommendation status. In current rendering it's reading as a hard divider rather than a subtle accent — it's competing with the actual data for visual attention.
+
+**Fix (choose one approach):**
+
+### Option A (preferred): Remove the green accent border entirely
+- The recommendation is already clearly signaled through:
+  - The "★ Rec." badge in the column header
+  - The (subtle) green tint on data cells in the recommended column
+- These two signals together are sufficient. The accent border is redundant and visually heavy.
+- Remove the border programmatically from the recommended column cells
+
+### Option B: Make the green accent significantly more subtle
+- If keeping a left-edge accent, reduce it from a full hard border to a very thin (1px), lighter green color
+- Apply only to the data zone (not the masthead, not the section header bands)
+- The result should be barely perceptible until you focus on it — present enough to subtly mark the column, not loud enough to read as a divider
+
+**My recommendation:** Go with Option A. The "★ Rec." header badge plus the green data-cell tint is plenty of recommendation signaling. Removing the border simplifies the visual treatment and reduces the page-break-line feel.
+
+---
+
+## Priority 3 — General audit for any other unintended borders
+
+While addressing the two specific issues above, do a full pass on the spreadsheet for any other hard border lines that don't belong:
+
+**Things to check:**
+- The bottom of the masthead (between metadata row and the logo row) — should transition cleanly without a hard line
+- The top edge of section header bands (CARRIER INFO, PLAN DESIGN, etc.) — the navy fill should provide the visual break, no top border needed
+- Any column boundaries within the data zone — data cells should rely on column spacing alone, not vertical border lines between columns
+- The bottom edge of the last data row (above the footer) — should transition cleanly without a hard line
+
+**The principle:** In this spreadsheet, visual structure is communicated through:
+- Background fills (dark navy section headers, zebra striping)
+- Typography (bold labels, color-coded values)
+- Whitespace/spacing (cell padding, row heights)
+
+Borders should be used sparingly or not at all. Any border line that's not deliberately placed for a specific purpose should be removed.
+
+---
+
+## Why This Matters
+
+The cumulative effect of stray border lines is that the spreadsheet feels "boxy" rather than designed. A polished financial deliverable in 2026 design language uses fills and spacing to create structure, not borders. Borders read as dated (1990s-2000s Excel aesthetic) and as unintentional artifacts when they appear inconsistently.
+
+Once these border lines are removed, the spreadsheet should feel like a single unified design with structure communicated through color and spacing — which is the visual language brokers and clients expect from contemporary financial software.
+
+---
+
+## What's Working — Don't Touch
+
+- Section header bands (full-width navy bars) — perfect
+- Carrier logos and column headers — clean
+- Zebra striping in the data zone — working well
+- "★ Rec." badge treatment in the recommended column header — exactly right
+- Color coding on % vs Current and $ vs Current rows (red for increases, green for savings) — strong
+- Masthead, footer, sizing — all dialed in
+
+---
+
+## Suggested Build Order
+
+1. Remove the green accent border from the recommended column (Priority 2, Option A) — single property change, immediate cleanup
+2. Remove the vertical line on the left edge of the data zone (Priority 1) — investigate where it's being applied and remove
+3. Full audit pass for any other unintended borders (Priority 3) — final cleanup sweep
+
+After this round, the spreadsheet should be border-free except for any explicit borders that serve a clear design purpose (none should remain at this point).

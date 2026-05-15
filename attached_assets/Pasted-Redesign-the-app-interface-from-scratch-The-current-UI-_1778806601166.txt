@@ -1,0 +1,88 @@
+Redesign the app interface from scratch. The current UI feels like a generic admin dashboard/wireframe: heavy dark sidebar, weak page hierarchy, tiny empty states, generic buttons, inconsistent spacing, and too much blank dead space.
+
+I want this to feel like a premium internal operating system for Paragon Partners — clean, modern, executive, polished, and highly usable.
+
+Do not simply restyle the existing layout. Rework the full UX structure.
+
+Direction:
+- Replace the heavy dark sidebar with a more refined navigation system.
+- Use a cleaner app shell with better balance between navigation and content.
+- Make the main content area feel intentional, not like a blank canvas.
+- Create stronger page headers with title, description, key actions, and optional metrics.
+- Use consistent cards, tables, filters, empty states, badges, and buttons across every page.
+- Make dense insurance/benefits data easier to scan.
+- Use premium spacing, typography, borders, shadows, and muted color.
+- Avoid generic SaaS dashboard styling.
+
+Brand feel:
+- Premium boutique GA
+- Broker-first
+- Operationally credible
+- Clean and modern
+- Navy, slate, white, soft blue accents
+- Minimal but not empty
+- Executive dashboard energy
+
+Specific UX changes:
+1. Rebuild the sidebar/nav:
+   - Make it slimmer, cleaner, and less visually dominant.
+   - Improve active states.
+   - Group navigation more elegantly.
+   - Consider a light sidebar or soft navy rail instead of the current heavy block.
+
+2. Rebuild page headers:
+   Every page should have:
+   - Eyebrow/category label
+   - Clear title
+   - One useful description sentence
+   - Primary action on the right
+   - Optional summary metric cards below
+
+3. Rebuild filter/search bars:
+   - Search and filters should feel integrated into the page, not stretched awkwardly across the entire screen.
+   - Use consistent sizing, spacing, borders, and dropdown styling.
+   - Keep filters compact and intentional.
+
+4. Rebuild empty states:
+   - Empty states should sit inside a polished card/panel.
+   - Include a stronger headline, short explanation, and primary CTA.
+   - Do not leave tiny empty-state content floating in the middle of a giant blank page.
+
+5. Create a real design system:
+   Build reusable components:
+   - AppShell
+   - SidebarNav
+   - PageHeader
+   - Toolbar
+   - DataCard
+   - MetricCard
+   - DataTable
+   - StatusBadge
+   - EmptyState
+   - PrimaryButton
+   - SecondaryButton
+
+6. Apply this system globally:
+   - Dashboard
+   - Groups
+   - Renewals
+   - RFP Management
+   - Plan Analysis
+   - Benefit Guides
+   - AI Assistant
+   - Commissions
+   - Carrier Info
+   - Team
+
+Important:
+- Preserve existing functionality and routes.
+- Do not remove data fields.
+- Refactor duplicated styling into shared components.
+- Make the final UI look like one cohesive product, not separate pages built independently.
+- Prioritize polish, hierarchy, and usability over decoration.
+
+Before coding:
+Audit the existing UI and list the inconsistencies you find.
+
+Then:
+Implement the redesign across the app.

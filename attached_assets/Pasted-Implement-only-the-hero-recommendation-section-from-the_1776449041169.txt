@@ -1,0 +1,218 @@
+Implement only the **hero recommendation section** from the attached mockup. Do not redesign it, improve it, simplify it, or adapt it to existing styles. Recreate it as closely as possible.
+
+## Scope
+
+Work on the hero section only.
+Do not modify the rest of the page yet.
+Do not change cards, tabs, upload areas, or header layout.
+
+## Goal
+
+Pixel-match the attached hero section:
+
+* same two-column structure
+* same spacing
+* same button placement
+* same divider
+* same typography hierarchy
+* same soft mint background
+* same translucent angled wedge shape behind the left recommendation content
+
+## Component structure
+
+Create one centered horizontal hero card with:
+
+* left recommendation panel
+* right “Why We Recommend It” panel
+
+Use a grid layout:
+
+* left column about 58%
+* right column about 42%
+
+## Outer card
+
+Use these design constraints:
+
+* background: very light mint / off-white green
+* subtle border
+* large radius
+* premium, quiet styling
+* lots of whitespace
+* no heavy shadows
+
+Use values close to:
+
+* border-radius: 24px
+* border: 1px solid #DDEEE7
+* background: #F9FCFB
+* min-height: 300px
+* padding: 0
+* overflow: hidden
+* position: relative
+
+## Layout
+
+Inside the card:
+
+* two-column grid
+* align vertically centered
+* add a subtle vertical divider between columns
+
+Use values close to:
+
+* display: grid
+* grid-template-columns: 1.15fr 0.85fr
+
+## Left column
+
+Left section should contain exactly:
+
+1. green “RECOMMENDED” pill
+2. carrier name: “Principal Life Insurance Company”
+3. large price: “$42,112 / year”
+4. savings line with green down arrow:
+   “$10,000 (26%) less than Guardian”
+5. two buttons on one row:
+
+   * filled purple button: “View Why This Wins”
+   * outlined white button: “Compare All Plans”
+
+### Left column spacing
+
+Use generous padding:
+
+* top/bottom around 36px to 40px
+* left padding around 36px to 40px
+* right padding around 32px
+
+### Typography
+
+* font family: Inter
+* carrier name: bold, dark navy, around 28–32px
+* price: bold, around 58–64px
+* “/ year” much smaller and muted
+* savings line: green and medium weight
+* buttons medium-large with rounded corners
+
+## Critical wedge shape
+
+This is mandatory.
+
+Add a translucent mint geometric wedge behind the left column content:
+
+* soft
+* low contrast
+* not a gradient blob
+* not a rectangle
+* not optional
+
+It should:
+
+* sit behind the left content only
+* angle toward the right
+* visually point toward the “Why We Recommend It” section
+* use a clip-path polygon or equivalent shape
+* be subtle and elegant
+
+### Wedge implementation
+
+Use an absolutely positioned element inside the left column.
+
+Use values close to:
+
+* position: absolute
+* top: 0
+* right: -20px
+* width: 72%
+* height: 100%
+* background: rgba(213, 239, 228, 0.55)
+* clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%)
+* pointer-events: none
+* z-index behind the content
+
+The content in the left column must sit above the wedge.
+
+## Divider
+
+Add a subtle vertical divider between columns.
+
+Use values close to:
+
+* width: 1px
+* background: #E7ECEB
+* height: 72%
+* align centered vertically
+
+## Right column
+
+Right section should contain:
+
+* heading: “WHY WE RECOMMEND IT”
+* four rows only
+* each row has:
+
+  * soft mint circular icon container
+  * short one-line explanation
+
+### Exact four lines
+
+1. Lowest annual cost with comparable benefits
+2. PPO network with strong provider access
+3. 12-month rate guarantee adds stability
+4. Clean claims and install history with this carrier
+
+### Right column styling
+
+* heading small uppercase
+* purple text
+* more letter spacing
+* body text muted dark gray
+* rows spaced evenly
+* icons in pale mint circles
+* no extra paragraphs
+* no sixth bullet
+* no long explanations
+
+Use padding close to:
+
+* 36px 40px
+
+## Buttons
+
+### Primary button
+
+* purple fill close to #5333FC
+* white text
+* rounded corners
+* medium height
+* horizontal padding around 22–26px
+
+### Secondary button
+
+* white background
+* subtle purple border
+* purple text
+* same height as primary
+
+## Hard rules
+
+* Do not improvise
+* Do not compress spacing
+* Do not make the hero more “dashboard-like”
+* Do not replace the wedge with a gradient
+* Do not use a generic card split
+* Do not add extra helper text
+* Do not add more than four recommendation rows
+* Do not make the right side text dense
+* Do not restyle this to match current app defaults if they conflict with the mockup
+
+## Build approach
+
+If needed, ignore existing hero styles and create a dedicated component just for this section.
+
+If the current design system prevents fidelity, override it locally for this component.
+
+## Deliverable
+
+Return the updated code for only this hero section so it visually matches the attached mockup as closely as possible.

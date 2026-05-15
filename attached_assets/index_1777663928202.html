@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paragon OS — The broker operating platform for benefits</title>
+  <meta name="description" content="AI-powered plan analysis, quote comparison, and client management — purpose-built for benefits broker teams. Private beta, Q2 2026." />
+  <link rel="canonical" href="https://app.paragonpartners.com/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---------- design tokens ---------- */
+    :root {
+      --violet: #5333FC;
+      --violet-soft: rgba(83, 51, 252, 0.12);
+      --violet-border: rgba(83, 51, 252, 0.35);
+      --navy: #0B1220;
+      --ink: #0B1220;
+      --ink-2: #1F2937;
+      --muted: #6B7280;
+      --muted-2: #9CA3AF;
+      --line: #E5E7EB;
+      --line-soft: #F1F2F4;
+      --bg: #F8F9FB;
+      --card: #FFFFFF;
+      --shadow-elev: 0 30px 60px -20px rgba(0,0,0,0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, h4 { margin: 0; letter-spacing: -0.025em; font-weight: 500; }
+    p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 11px 20px;
+      font-size: 14px; font-weight: 500;
+      border-radius: 8px;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--violet); color: #fff; }
+    .btn-primary:hover { background: #4527E0; }
+    .btn-ghost-light { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-ghost-light:hover { background: rgba(255,255,255,0.06); }
+    .btn-ghost-dark { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    .btn-ghost-dark:hover { background: #FAFAFA; }
+    .btn-sm { padding: 8px 14px; font-size: 13px; }
+
+    /* ---------- nav ---------- */
+    .nav {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+      padding: 22px 0;
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+    .logo { display: flex; align-items: baseline; gap: 6px; }
+    .logo-name { color: #fff; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+    .logo-sub { color: rgba(255,255,255,0.45); font-size: 9px; font-weight: 500; letter-spacing: 0.18em; }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { color: rgba(255,255,255,0.65); font-size: 14px; transition: color 0.15s; }
+    .nav-links a:hover { color: #fff; }
+    @media (max-width: 720px) {
+      .nav-links a:not(.btn) { display: none; }
+    }
+
+    /* ---------- hero ---------- */
+    .hero {
+      background: var(--navy);
+      padding: 130px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; pointer-events: none;
+      inset: -200px -200px auto -200px; height: 600px;
+      background: radial-gradient(ellipse at 30% 30%, rgba(83,51,252,0.18), transparent 60%),
+                  radial-gradient(ellipse at 70% 20%, rgba(83,51,252,0.10), transparent 55%);
+      filter: blur(20px);
+    }
+    .hero-inner { position: relative; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--violet-soft);
+      border: 1px solid var(--violet-border);
+      padding: 5px 12px; border-radius: 999px;
+      margin-bottom: 22px;
+    }
+    .pill-dot { width: 6px; height: 6px; background: var(--violet); border-radius: 50%; }
+    .pill-text { color: rgba(255,255,255,0.85); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .hero h1 {
+      color: #fff; font-size: 56px; line-height: 1.05;
+      max-width: 720px; margin-bottom: 20px;
+    }
+    .hero-sub {
+      color: rgba(255,255,255,0.65); font-size: 17px; line-height: 1.55;
+      max-width: 580px; margin-bottom: 32px;
+    }
+    .hero-ctas { display: flex; gap: 10px; align-items: center; margin-bottom: 28px; flex-wrap: wrap; }
+
+    .stats {
+      display: flex; gap: 22px; flex-wrap: wrap;
+      color: rgba(255,255,255,0.5); font-size: 13px;
+      margin-bottom: 56px;
+    }
+    .stats strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+    .stats .sep { opacity: 0.4; }
+
+    @media (max-width: 720px) {
+      .hero { padding: 110px 0 60px; }
+      .hero h1 { font-size: 36px; }
+      .hero-sub { font-size: 15px; }
+    }
+
+    /* ---------- portal mockup ---------- */
+    .portal {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-elev), 0 0 0 1px rgba(255,255,255,0.06);
+      animation: rise 0.7s ease-out 0.15s both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+    .portal-chrome {
+      background: #FAFAFA; padding: 11px 16px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .chrome-dots { display: flex; gap: 7px; }
+    .chrome-dots span { width: 11px; height: 11px; background: #D1D5DB; border-radius: 50%; }
+    .chrome-url { flex: 1; text-align: center; font-size: 12px; color: var(--muted-2); }
+
+    .portal-body { display: grid; grid-template-columns: 200px 1fr; }
+    @media (max-width: 720px) { .portal-body { grid-template-columns: 1fr; } .portal-side { display: none; } }
+
+    .portal-side { background: var(--navy); padding: 18px 12px; min-height: 460px; }
+    .portal-brand { display: flex; align-items: baseline; gap: 5px; padding: 0 8px; margin-bottom: 22px; }
+    .portal-brand .logo-name { font-size: 15px; }
+    .portal-brand .logo-sub { font-size: 8px; }
+
+    .nav-section { color: rgba(255,255,255,0.35); font-size: 10px; letter-spacing: 0.12em; padding: 0 8px; margin: 18px 0 8px; }
+    .nav-section:first-of-type { margin-top: 0; }
+    .nav-item {
+      color: rgba(255,255,255,0.55); padding: 8px 10px;
+      border-radius: 6px; font-size: 13px;
+      display: flex; align-items: center; gap: 9px;
+      margin-bottom: 1px;
+    }
+    .nav-item.active { background: rgba(255,255,255,0.08); color: #fff; font-weight: 500; }
+    .nav-item svg { width: 14px; height: 14px; opacity: 0.7; flex-shrink: 0; }
+
+    .portal-main { padding: 22px 24px; background: var(--bg); }
+    .greet { font-size: 26px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+    .greet-sub { font-size: 12px; color: var(--muted-2); margin-bottom: 18px; }
+
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      margin-bottom: 16px; overflow: hidden;
+    }
+    @media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(3, 1fr); } }
+    .kpi { padding: 12px 14px; border-right: 1px solid var(--line); }
+    .kpi:last-child { border-right: none; }
+    .kpi-label { font-size: 9px; color: var(--muted-2); letter-spacing: 0.08em; margin-bottom: 4px; }
+    .kpi-value { font-size: 18px; font-weight: 500; color: var(--ink); }
+
+    .panel-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 12px; }
+    @media (max-width: 900px) { .panel-grid { grid-template-columns: 1fr; } }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .panel-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 1px; }
+    .panel-sub { font-size: 11px; color: var(--muted-2); margin-bottom: 12px; }
+
+    .perf-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+    .perf-table th { color: var(--muted-2); font-weight: 500; letter-spacing: 0.06em; padding: 0 0 8px; font-size: 9px; text-align: left; }
+    .perf-table th.right { text-align: right; }
+    .perf-table tbody tr { border-top: 1px solid var(--line-soft); }
+    .perf-table td { padding: 9px 0; color: var(--ink); }
+    .perf-table td.right { text-align: right; }
+    .carrier-cell { display: inline-flex; align-items: center; gap: 8px; }
+    .carrier-tag {
+      display: inline-flex; width: 20px; height: 20px;
+      border-radius: 4px; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 500;
+    }
+    .tag-uhc { background: #DBEAFE; color: #1E40AF; }
+    .tag-aetna { background: #FEE2E2; color: #B91C1C; }
+    .tag-cigna { background: #DCFCE7; color: #166534; }
+    .tag-bcbs { background: #E0F2FE; color: #075985; }
+    .ratio { display: flex; align-items: center; gap: 8px; }
+    .ratio-val { font-size: 12px; font-weight: 500; min-width: 32px; }
+    .ratio-bar { flex: 1; height: 5px; border-radius: 3px; overflow: hidden; max-width: 90px; background: #F1F2F4; }
+    .ratio-bar-fill { display: block; height: 100%; }
+    .ratio-bar-fill.green { background: #10B981; }
+    .ratio-bar-fill.gray { background: #94A3B8; }
+    .green-text { color: #0F6E56; }
+
+    .alert-head { display: flex; align-items: center; gap: 6px; margin-bottom: 1px; }
+    .alert-icon { color: #DC2626; font-size: 13px; }
+    .alert-row {
+      border: 1px solid #FEE2E2; background: #FEF2F2;
+      border-radius: 7px; padding: 10px 12px;
+      margin-bottom: 7px;
+      display: flex; gap: 8px;
+      font-size: 12px; line-height: 1.45;
+    }
+    .alert-row.warn { border-color: #FEF3C7; background: #FFFBEB; }
+    .alert-row .dot { width: 6px; height: 6px; background: #DC2626; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+    .alert-row.warn .dot { background: #D97706; }
+
+    /* ---------- capabilities ---------- */
+    .section { padding: 88px 0; }
+    .section.light { background: #fff; }
+    .section.muted { background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .eyebrow { font-size: 11px; letter-spacing: 0.14em; color: var(--muted-2); margin-bottom: 12px; text-transform: uppercase; }
+    .section h2 { font-size: 36px; line-height: 1.15; max-width: 700px; }
+    .section h2 .muted { color: var(--muted-2); display: block; }
+    @media (max-width: 720px) { .section h2 { font-size: 28px; } .section { padding: 64px 0; } }
+
+    .cap-grid {
+      margin-top: 40px;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+    }
+    @media (max-width: 900px) { .cap-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .cap-grid { grid-template-columns: 1fr; } }
+    .cap {
+      padding: 28px;
+      border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    .cap-icon { width: 24px; height: 24px; color: var(--violet); margin-bottom: 14px; }
+    .cap h3 { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+    .cap p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .cap-cta { display: flex; align-items: flex-end; }
+    .cap-cta a { color: var(--violet); font-size: 13px; font-weight: 500; }
+
+    /* ---------- how it works ---------- */
+    .steps {
+      margin-top: 48px;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
+    .step {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      padding: 28px;
+      position: relative;
+    }
+    .step-num {
+      font-family: 'Red Hat Display', sans-serif; font-size: 12px; font-weight: 600;
+      color: var(--violet); letter-spacing: 0.1em; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .step-num::before { content: ''; width: 6px; height: 6px; background: var(--violet); display: inline-block; }
+    .step h3 { font-size: 17px; font-weight: 500; color: var(--ink); margin-bottom: 8px; line-height: 1.35; }
+    .step p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+    /* ---------- testimonials ---------- */
+    .testi-section { background: var(--navy); padding: 88px 0; }
+    .testi-section .eyebrow { color: rgba(255,255,255,0.4); }
+    .testi-section h2 { color: #fff; }
+    .testi-grid {
+      margin-top: 40px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    @media (max-width: 800px) { .testi-grid { grid-template-columns: 1fr; } }
+    .testi {
+      background: #0F172A;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 32px;
+      position: relative;
+    }
+    .testi-quote-mark {
+      color: var(--violet); font-size: 56px; line-height: 1;
+      font-weight: 500;
+    }
+    .testi-body {
+      color: rgba(255,255,255,0.85); font-size: 16px; line-height: 1.55;
+      margin: 4px 0 22px;
+    }
+    .testi-divider { height: 1px; background: rgba(255,255,255,0.08); margin-bottom: 18px; }
+    .testi-name { color: #fff; font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+    .testi-role { color: rgba(255,255,255,0.5); font-size: 12px; }
+
+    /* ---------- final CTA ---------- */
+    .final-cta { padding: 96px 0; text-align: center; background: #fff; border-top: 1px solid var(--line); }
+    .final-cta h2 { font-size: 40px; margin: 0 auto 14px; max-width: 640px; }
+    .final-cta p { color: var(--muted); font-size: 15px; max-width: 520px; margin: 0 auto 28px; }
+    @media (max-width: 720px) { .final-cta h2 { font-size: 28px; } }
+
+    /* ---------- footer ---------- */
+    footer { background: var(--navy); padding: 36px 0 28px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .foot-inner {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      align-items: center; gap: 24px;
+    }
+    .foot-links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+    .foot-links a, .foot-legal { color: rgba(255,255,255,0.55); font-size: 13px; }
+    .foot-links a:hover { color: #fff; }
+    .foot-legal { text-align: right; font-size: 12px; }
+    @media (max-width: 720px) {
+      .foot-inner { grid-template-columns: 1fr; text-align: center; }
+      .foot-legal { text-align: center; }
+    }
+
+    /* ---------- modal ---------- */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(11, 18, 32, 0.6);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px;
+      padding: 36px 36px 32px; max-width: 460px; width: 100%;
+      box-shadow: 0 30px 80px -20px rgba(0,0,0,0.4);
+    }
+    .modal h3 { font-size: 22px; margin-bottom: 6px; }
+    .modal p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: var(--ink); margin-bottom: 6px; font-weight: 500; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px;
+      font: inherit; font-size: 14px;
+      border: 1px solid var(--line); border-radius: 8px;
+      background: #fff; color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(83,51,252,0.12);
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .modal-actions .btn { flex: 1; justify-content: center; }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      width: 32px; height: 32px; border-radius: 6px;
+      color: var(--muted-2); font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: var(--bg); color: var(--ink); }
+    .modal-wrap { position: relative; }
+    .success { text-align: center; padding: 12px 0; display: none; }
+    .success.open { display: block; }
+    .success-icon {
+      width: 48px; height: 48px; margin: 0 auto 14px;
+      background: #DCFCE7; color: #166534;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <span class="logo-name">Paragon</span>
+        <span class="logo-sub">PARTNERS</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#about">About</a>
+        <a href="#" class="btn btn-primary btn-sm" onclick="openModal('access', event)">Request access</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span class="pill-text">Private beta · Q2 2026</span>
+      </div>
+
+      <h1>The operating system for modern benefits brokers.</h1>
+      <p class="hero-sub">AI-powered plan analysis, quote comparison, and client management — purpose-built for broker teams managing dozens of employer clients and carrier relationships.</p>
+
+      <div class="hero-ctas">
+        <a href="#" class="btn btn-primary" onclick="openModal('demo', event)">Request demo</a>
+        <a href="#how" class="btn btn-ghost-light">See how it works →</a>
+      </div>
+
+      <div class="stats">
+        <span><strong>420K</strong> lives managed</span>
+        <span class="sep">·</span>
+        <span><strong>312</strong> brokers on platform</span>
+        <span class="sep">·</span>
+        <span><strong>SOC 2</strong> certified</span>
+      </div>
+
+      <!-- PORTAL MOCKUP -->
+      <div class="portal" aria-label="Paragon OS dashboard preview">
+        <div class="portal-chrome">
+          <div class="chrome-dots"><span></span><span></span><span></span></div>
+          <div class="chrome-url">app.paragonpartners.com</div>
+        </div>
+
+        <div class="portal-body">
+          <aside class="portal-side">
+            <div class="portal-brand">
+              <span class="logo-name">Paragon</span>
+              <span class="logo-sub">PARTNERS</span>
+            </div>
+
+            <div class="nav-section">OVERVIEW</div>
+            <div class="nav-item active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Dashboard
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 20c0-2.5 1.5-4.5 4-4.5s3.5 2 3.5 4"/></svg>
+              Groups
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+              Renewals
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13h6M9 17h4"/></svg>
+              RFP management
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+              Plan analysis
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h12"/></svg>
+              Benefit guides
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zM5 11v0a7 7 0 0 0 14 0M12 18v3"/></svg>
+              AI assistant
+            </div>
+
+            <div class="nav-section">OPERATIONS</div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 7-7"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+              Membership audit
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Commissions
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg>
+              Carrier info
+            </div>
+            <div class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+              Time tracking
+            </div>
+          </aside>
+
+          <main class="portal-main">
+            <h2 class="greet">Good morning</h2>
+            <div class="greet-sub">Paragon OS</div>
+
+            <div class="kpi-row">
+              <div class="kpi"><div class="kpi-label">TOTAL BOOK</div><div class="kpi-value">$38.6M</div></div>
+              <div class="kpi"><div class="kpi-label">ACTIVE GROUPS</div><div class="kpi-value">15</div></div>
+              <div class="kpi"><div class="kpi-label">RENEWALS 30D</div><div class="kpi-value">3</div></div>
+              <div class="kpi"><div class="kpi-label">OPEN RFPS</div><div class="kpi-value">3</div></div>
+              <div class="kpi"><div class="kpi-label">COMM YTD</div><div class="kpi-value">$203K</div></div>
+              <div class="kpi"><div class="kpi-label">OPEN ACTIONS</div><div class="kpi-value">7</div></div>
+            </div>
+
+            <div class="panel-grid">
+              <div class="panel">
+                <div class="panel-title">Carrier performance</div>
+                <div class="panel-sub">Win rates and volume by carrier</div>
+
+                <table class="perf-table">
+                  <thead>
+                    <tr>
+                      <th>CARRIER</th>
+                      <th class="right">WON</th>
+                      <th class="right">PREMIUM</th>
+                      <th>HIT RATIO</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="carrier-cell"><span class="carrier-tag tag-uhc">UH</span>UHC</span></td>
+                      <td class="right">7</td>
+                      <td class="right">$12.3M</td>
+                      <td>
+                        <div class="ratio">
+                          <span class="ratio-val green-text">100%</span>
+                          <span class="ratio-bar"><span class="ratio-bar-fill green" style="width:100%"></span></span>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><span class="carrier-cell"><span class="carrier-tag tag-aetna">AE</span>Aetna</span></td>
+                      <td class="right">3</td>
+                      <td class="right">$7.3M</td>
+                      <td>
+                        <div class="ratio">
+                          <span class="ratio-val">60%</span>
+                          <span class="ratio-bar"><span class="ratio-bar-fill gray" style="width:60%"></span></span>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><span class="carrier-cell"><span class="carrier-tag tag-cigna">CG</span>Cigna</span></td>
+                      <td class="right">3</td>
+                      <td class="right">$9.8M</td>
+                      <td>
+                        <div class="ratio">
+                          <span class="ratio-val">75%</span>
+                          <span class="ratio-bar"><span class="ratio-bar-fill gray" style="width:75%"></span></span>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><span class="carrier-cell"><span class="carrier-tag tag-bcbs">BC</span>BCBSAZ</span></td>
+                      <td class="right">2</td>
+                      <td class="right">$5.1M</td>
+                      <td>
+                        <div class="ratio">
+                          <span class="ratio-val">50%</span>
+                          <span class="ratio-bar"><span class="ratio-bar-fill gray" style="width:50%"></span></span>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="panel">
+                <div class="alert-head">
+                  <span class="alert-icon">⊘</span>
+                  <span class="panel-title">Attention required</span>
+                </div>
+                <div class="panel-sub">Prioritized items needing review</div>
+
+                <div class="alert-row">
+                  <span class="dot"></span>
+                  <span>Missing Feb commission — Cigna / NovaTech ($5,200 expected)</span>
+                </div>
+                <div class="alert-row">
+                  <span class="dot"></span>
+                  <span>Missing Q4 statement — Aetna / Acme Corp ($8,400 expected)</span>
+                </div>
+                <div class="alert-row warn">
+                  <span class="dot"></span>
+                  <span>Renewal at risk — Meridian Health, 14 days out</span>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CAPABILITIES -->
+  <section class="section light" id="features">
+    <div class="container">
+      <div class="eyebrow">Capabilities</div>
+      <h2>Everything a benefits broker needs.<span class="muted">Nothing they don't.</span></h2>
+
+      <div class="cap-grid">
+        <div class="cap">
+          <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          <h3>AI plan analysis</h3>
+          <p>Upload any carrier proposal and get a structured summary, flags, and recommendation in seconds.</p>
+        </div>
+        <div class="cap">
+          <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
+          <h3>Quote comparison</h3>
+          <p>Side-by-side plan comparison with ER/EE cost breakdowns and benefit scoring.</p>
+        </div>
+        <div class="cap">
+          <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="14" width="8" height="7" rx="1"/></svg>
+          <h3>Role-based dashboards</h3>
+          <p>Views tailored for producers, account managers, and principals.</p>
+        </div>
+        <div class="cap">
+          <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <h3>Time tracking</h3>
+          <p>Log billable hours and service activity inside the platform.</p>
+        </div>
+        <div class="cap">
+          <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="7" cy="6" r="1.3" fill="currentColor"/><circle cx="14" cy="12" r="1.3" fill="currentColor"/><circle cx="10" cy="18" r="1.3" fill="currentColor"/></svg>
+          <h3>Client pipeline</h3>
+          <p>Track employers from prospect through renewal in one workspace.</p>
+        </div>
+        <div class="cap cap-cta">
+          <a href="#">View full capability matrix →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section muted" id="how">
+    <div class="container">
+      <div class="eyebrow">How it works</div>
+      <h2>From book to bound — in three moves.</h2>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Connect your book of business</h3>
+          <p>Import groups, carriers, and renewal dates. Your existing book becomes the spine of the platform.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Upload proposals and run AI analysis</h3>
+          <p>Drop any carrier proposal and get a structured comparison with flags and recommendations in seconds.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Compare, recommend, and present</h3>
+          <p>Generate client-ready presentations and lock in the recommendation with a full audit trail.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testi-section" id="about">
+    <div class="container">
+      <div class="eyebrow">Brokers on Paragon</div>
+      <h2>Built with broker teams,<br>not for investors.</h2>
+
+      <div class="testi-grid">
+        <div class="testi">
+          <div class="testi-quote-mark">“</div>
+          <p class="testi-body">Paragon collapsed our renewal cycle from six weeks to three. The AI analysis alone gives back ten hours a case.</p>
+          <div class="testi-divider"></div>
+          <div class="testi-name">Eleanor Whitfield</div>
+          <div class="testi-role">Principal, Whitfield Benefits Group</div>
+        </div>
+        <div class="testi">
+          <div class="testi-quote-mark">“</div>
+          <p class="testi-body">I finally have one place where my producers, account managers, and I are looking at the same numbers. That alone changed the firm.</p>
+          <div class="testi-divider"></div>
+          <div class="testi-name">Marcus Tan</div>
+          <div class="testi-role">Managing Partner, Northbridge Advisory</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final-cta">
+    <div class="container">
+      <h2>Built for brokers. Ready for your book.</h2>
+      <p>Currently in private beta. Accepting applications from licensed benefits brokers.</p>
+      <a href="#" class="btn btn-primary" onclick="openModal('access', event)">Request access</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container foot-inner">
+      <a href="#" class="logo">
+        <span class="logo-name">Paragon</span>
+        <span class="logo-sub">PARTNERS</span>
+      </a>
+      <div class="foot-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#about">About</a>
+        <a href="mailto:hello@paragonpartners.cc">Contact</a>
+      </div>
+      <div class="foot-legal">© 2026 Paragon Partners</div>
+    </div>
+  </footer>
+
+  <!-- ACCESS MODAL -->
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal modal-wrap">
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+
+      <div id="form-view">
+        <h3 id="modal-title">Request access</h3>
+        <p id="modal-sub">We're onboarding licensed benefits brokers in waves. Tell us about your book and we'll be in touch.</p>
+
+        <form id="access-form" onsubmit="submitForm(event)">
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" required autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="email">Work email</label>
+            <input id="email" name="email" type="email" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="agency">Agency</label>
+            <input id="agency" name="agency" type="text" required autocomplete="organization" />
+          </div>
+          <div class="field">
+            <label for="size">Book size</label>
+            <select id="size" name="size" required>
+              <option value="">Select...</option>
+              <option>Under 25 groups</option>
+              <option>25–100 groups</option>
+              <option>100–500 groups</option>
+              <option>500+ groups</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost-dark" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Submit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="success" id="success-view">
+        <div class="success-icon">✓</div>
+        <h3>Thanks — you're on the list.</h3>
+        <p>We'll reach out within two business days.</p>
+        <button class="btn btn-ghost-dark" onclick="closeModal()" style="margin-top: 12px;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openModal(kind, e) {
+      if (e) e.preventDefault();
+      var modal = document.getElementById('modal');
+      var title = document.getElementById('modal-title');
+      var sub = document.getElementById('modal-sub');
+      if (kind === 'demo') {
+        title.textContent = 'Request a demo';
+        sub.textContent = 'See Paragon OS in action. We\'ll book a 30-minute walkthrough with your team.';
+      } else {
+        title.textContent = 'Request access';
+        sub.textContent = 'We\'re onboarding licensed benefits brokers in waves. Tell us about your book and we\'ll be in touch.';
+      }
+      document.getElementById('form-view').style.display = 'block';
+      document.getElementById('success-view').classList.remove('open');
+      modal.classList.add('open');
+      setTimeout(function(){ document.getElementById('name').focus(); }, 50);
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      document.getElementById('access-form').reset();
+    }
+    function submitForm(e) {
+      e.preventDefault();
+      // TODO: POST to your backend endpoint here.
+      // Example:
+      // fetch('/api/access-request', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+      document.getElementById('form-view').style.display = 'none';
+      document.getElementById('success-view').classList.add('open');
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+    document.getElementById('modal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+  </script>
+</body>
+</html>

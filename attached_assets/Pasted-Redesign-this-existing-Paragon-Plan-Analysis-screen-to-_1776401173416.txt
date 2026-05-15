@@ -1,0 +1,102 @@
+Redesign this existing Paragon Plan Analysis screen to feel calmer, cleaner, and more executive-friendly while preserving the same core functionality.
+
+Context:
+- Product: Paragon Partners employee benefits GA platform
+- Screen purpose: plan analysis / AI quote comparison across multiple ancillary plan options
+- User goal: quickly compare renewal vs proposed plans, scan AI recommendation, review detailed plan metrics, and export or push the selected option
+- Current issue: the UI feels too clustered, too many controls compete at once, too many bordered elements, and the plan cards feel visually busy
+
+Design direction:
+- Make the interface feel calmer, lighter, and more structured
+- Keep it modern SaaS, not flashy
+- Prioritize whitespace, hierarchy, and scanability
+- Use soft neutral surfaces with one restrained teal accent
+- Avoid heavy outlines, visual clutter, and dense spreadsheet energy
+- The feeling should be “clean decision workspace” rather than “data dump”
+
+Layout instructions:
+1. Keep the left sidebar, but make it quieter with lighter contrast and cleaner active state styling
+2. Turn the main content into 4 clear layers:
+   - Layer 1: page header with title, effective date, broker/account metadata, and top actions
+   - Layer 2: a two-column utility row with “Upload benefits quote” on the left and “AI recommendation snapshot” on the right
+   - Layer 3: a summary comparison panel showing annual premium comparison across all proposals in one calm horizontal row
+   - Layer 4: the detailed plan comparison cards below
+3. Add more vertical spacing between major sections so each block feels separated
+4. Reduce the feeling that everything is on one plane
+
+Header instructions:
+- Use a clean title row with:
+  - page title: “Arizona Baptist — Ancillary Matrix”
+  - small metadata underneath
+- Actions should be grouped and simplified:
+  - secondary buttons: Export Excel, Export PDF
+  - soft-highlight action: AI Recommendation
+  - one primary action only: Push to Sold
+- Make only one CTA visually dominant
+- Reduce outline noise in the action buttons
+
+Tabs and controls:
+- Convert benefit category tabs into pill-style segmented tabs
+- Make the active tab subtle but clearly selected
+- Add a compact right-side toggle for:
+  - Summary
+  - Detailed Matrix
+- Tabs should feel light and organized, not like a crowded text row
+
+Summary comparison panel:
+- Create a clean premium summary card above the plan cards
+- Show 4 pricing blocks in one row:
+  - Renewal / In force
+  - Guardian
+  - BCBS Arizona
+  - Principal
+- Each block should show:
+  - carrier label
+  - large price
+  - small delta or status underneath
+- Only the best-value option should have a soft positive highlight
+- The summary should tell the pricing story before the user reads detailed plan design data
+
+Plan card instructions:
+- Keep four comparison cards side by side on desktop
+- Use softer card headers with very light carrier-tinted backgrounds
+- Reduce the number of visible borders and boxes inside each card
+- Stop making the values look like editable form inputs unless they are actually editable
+- Present plan details as clean comparison rows with label left and value chip right
+- Increase internal padding and vertical rhythm
+- Show top card info in this order:
+  - proposal badge
+  - carrier name
+  - plan type / network
+  - rate guarantee
+- Only the recommended / best-value card should get a warm highlighted badge
+- Keep the other cards visually neutral and balanced
+
+Visual style:
+- Background: soft gray-blue or very light neutral
+- Main panels: white
+- Accent: restrained teal
+- Text: deep slate
+- Secondary text: muted blue-gray
+- Borders: very soft gray, 1px only
+- Radius: 12–20px
+- Shadows: subtle, low-contrast, modern
+- Typography: clean sans serif like Satoshi, Inter, or General Sans
+- Use larger section spacing and less visual compression
+
+Important UX rules:
+- Emphasize hierarchy over decoration
+- One primary action per area
+- Keep AI recommendation visible but not screaming
+- Make scanning from summary to detail effortless
+- Preserve enterprise credibility; do not make it trendy or overdesigned
+- Avoid gradient-heavy marketing-site styling
+- Avoid colorful card borders
+- Avoid too many small outlined controls in one row
+- Avoid dense boxed form fields in read-only comparison views
+
+Output requested:
+- Return the redesigned screen in production-quality HTML/CSS or React
+- Make it responsive
+- Desktop first, but clean on tablet
+- Use realistic placeholder content matching the current Paragon use case

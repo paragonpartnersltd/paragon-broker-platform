@@ -1,0 +1,58 @@
+Redesign the Plan Analysis index page for consistency with the detail page and to handle real-world scale (broker managing 40+ active renewals).
+Header.
+
+Title "Plan Analysis" at 24px weight 500 Inter, primary text color
+Delete the subtitle "AI-powered carrier comparisons across benefit lines" — marketing copy doesn't belong on a working surface
+"New Analysis" button: use the app's single brand primary (define one — recommend a calm slate or muted indigo, not charcoal and not bright purple). Same button style as primary actions elsewhere.
+
+Toolbar row.
+
+Search input on left, filters on right — but group them in a single 48px tall container with hairline borders
+Add filter chips: Status (All / Draft / In Review / Sent / Sold), Benefit Line (All / Medical / Dental / Vision / +More), Effective Date (date range picker). Broker filter stays as a dropdown.
+Add sort dropdown on the far right: "Sort: Effective date ↓"
+
+Row design — denser and more scannable.
+
+Reduce row height to ~56px (from ~80px)
+Remove the decorative chart icon at the left
+Layout left to right:
+
+Status indicator (4px wide colored bar on the far left edge, color-coded by status: amber=Draft, blue=In Review, purple=Sent, green=Sold)
+Group name (15px weight 500, primary color, fixed width column ~280px)
+Renewal title (14px regular, secondary color, same row as group name with · separator)
+Status pill (small, 11px, matches the detail page status pill exactly — Draft = amber bg, In Review = blue bg, etc.)
+Benefit lines — REPLACE the colorful pill row with compact monochrome text: Medical · Dental · Vision · +2 in 12px secondary gray. If lines count matters more than which lines, show count only: 5 benefit lines. The current rainbow pills create visual noise without aiding scan.
+Effective date (14px weight 500, primary color, format "Aug 1, 2026")
+Broker name (14px regular, secondary color)
+Chevron at far right
+
+
+Entire row clickable, subtle hover state (light gray bg)
+Hairline border-bottom between rows, no card wrapper per row — looks like a table, not a stack of cards
+
+Standardize pill colors across the app.
+
+Status pills (Draft, In Review, Sent, Sold) have semantic colors — use them everywhere
+Benefit line tags, if shown as pills anywhere, use a SINGLE neutral gray style. Not rainbow.
+The only colored pills in the app should encode status or AI/system signals. Categorization pills (benefit lines, group types) should be monochrome.
+
+Sort + filter persistence.
+
+Default sort: Effective date ascending (soonest first) — what brokers need during renewal season
+Sort and filter state persists per user across sessions
+Show active filter chips at the top of the list so the user knows what's filtered: [Status: Draft ×] [Benefit Line: Medical ×]
+
+Empty states.
+
+When no analyses exist: centered illustration + "Create your first Plan Analysis" + primary button. NOT a grid of feature cards.
+When filters return zero results: "No analyses match your filters" + Clear filters link
+
+Bulk actions (future-proof now).
+
+Add a checkbox at the start of each row, hidden until hover
+When one is checked, top toolbar transforms into a bulk action bar: Export selected, Push to Sold (where applicable), Delete
+
+Date format consistency.
+
+Use "Aug 1, 2026" format everywhere — never "2026-08-01" in user-facing UI
+ISO format is for backend only

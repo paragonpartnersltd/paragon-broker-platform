@@ -1,0 +1,204 @@
+# Excel & PDF Output Overhaul — Paragon OS Deliverables
+
+**Components:** ExcelJS-generated spreadsheets and ReportLab-generated PDFs from the Plan Analysis feature
+**Reference file:** Blush Cactus — Plan Analysis (Vision tab shown; fixes apply to all coverage tabs and analogous PDF outputs)
+**Goal:** Produce client-ready, broker-ready deliverables with consistent typography, formatting, and structure that match the quality standard of the in-app dashboard.
+
+**Important context:** The platform already supports a broker brand mode toggle. When enabled, deliverables use the broker's logo and brand colors (for client-facing meetings). When disabled, deliverables use Paragon's branding. All typography and structural improvements in this document must work correctly in both modes — do not hardcode Paragon-specific styling that would break the broker brand mode. Reference the existing broker brand mode implementation and apply these changes within that framework.
+
+---
+
+## Part 1 — Typography Overhaul (Apply Across ALL Outputs)
+
+### Excel exports — switch to Aptos throughout
+
+Replace whatever font specification is currently in use with **Aptos** as the standard font across every cell of every generated spreadsheet. Aptos is the modern Microsoft Office default (since 2024) and is pre-installed on all current Microsoft 365 environments, which covers the broker and HR audience receiving these files.
+
+**Note on font specification:** ExcelJS does not embed fonts into the file — it specifies them by name. Aptos will render correctly on recipient machines with current Office installations. For older Office versions without Aptos, Excel will substitute a similar font automatically. If maximum compatibility is required, Calibri is the safer fallback. Confirm with Patrick which behavior is preferred before implementation.
+
+**Font sizing standard for Excel:**
+- **Top banner / document title** (e.g., "Blush Cactus — Plan Analysis"): Aptos 14pt Bold, white text on navy background
+- **Metadata subline** (effective date, broker name, prepared by): Aptos 9pt Regular, light gray text on navy background
+- **Section header rows** (CARRIER INFO, PLAN DESIGN, ENROLLMENT & RATES, PREMIUM SUMMARY): Aptos 11pt Bold, white text on dark navy fill
+- **Carrier column header labels** (Current, Renewal, Alternative 1, etc.): Aptos 10pt Bold
+- **Row labels in column A** (Carrier, Plan Name, Exam Copay, Monthly Premium, etc.): Aptos 10pt Regular, dark gray text
+- **All data cells** (benefit values, dollar amounts, frequencies, network names): Aptos 10pt Regular, black text
+- **Footer** (e.g., "Patriot · Confidential"): Aptos 8pt Italic, light gray text
+
+**Critical:** Apply the font specification programmatically to every cell at creation time in the ExcelJS code. Do not rely on default styling. Every cell must have an explicit `font` property to prevent rendering inconsistencies.
+
+### PDF exports — establish a clean type system
+
+For ReportLab-generated PDFs (benefit guides, renewal analyses, plan comparisons), use a two-typeface system:
+
+- **Red Hat Display** for cover pages, section headers, plan names, headline numbers, and any large display typography
+- **Inter** (or Red Hat Text as an alternative) for body text, benefit detail tables, footnotes, and dense informational content
+
+Embed both fonts directly into the PDF using ReportLab's `pdfmetrics.registerFont()` with the static TTF files (the same approach already in use for the platform user guide PDF).
+
+**Font sizing standard for PDFs:**
+- **Cover page title:** Red Hat Display 32pt Bold
+- **Section headers (H1):** Red Hat Display 18pt Bold
+- **Subsection headers (H2):** Red Hat Display 14pt Semibold
+- **Body text:** Inter 10pt Regular
+- **Table data:** Inter 9pt Regular
+- **Table headers:** Inter 9pt Bold
+- **Footnotes / disclaimers:** Inter 8pt Regular, dark gray
+
+---
+
+## Part 2 — Excel Spreadsheet Structural Fixes
+
+### 2.1 Treat Current/Renewal as a single logical column unit
+
+**Context:** The Current and Renewal sub-columns are intentionally paired to represent the incumbent carrier's current state and renewal state side-by-side. This is meaningful information for brokers — duplicate values across the two sub-columns indicate a pass-through renewal with no rate change, which is a critical data point to communicate visually. **Do not merge, hide, or collapse these columns.** They must remain visible.
+
+**Fix:**
+- Treat Current + Renewal together as one logical "carrier column unit" that occupies the same total width as each Alternative carrier column
+- If each Alternative carrier column is 20 character units wide, the Current + Renewal pair should each be 10 character units wide (combined 20), so the visual block widths match
+- Add a unified header label spanning both Current and Renewal sub-columns at the top, displaying the carrier name and logo (e.g., "UnitedHealthcare" with logo) — this header should span columns B and C as a merged cell
+- Below the unified carrier header, the "Current" and "Renewal" sub-labels should appear in their own row as smaller secondary headers within the same column unit
+- Visual treatment: apply a subtle background tint (very light blue or gray, ~5% opacity) to both columns B and C to visually group them as the incumbent carrier — distinct from the green tint applied to recommended Alternative columns
+
+### 2.2 Carrier logo treatment
+
+**Fix:**
+- Each carrier column unit (whether incumbent pair or single Alternative) gets one logo, centered horizontally within its column unit, sized consistently (height ~30-36 pixels)
+- All logos in a single sheet should be the same height for visual rhythm
+- Logos should appear in a dedicated logo row above the column header labels, with sufficient row height to accommodate the logo without crowding
+- In broker brand mode, the broker's logo replaces Paragon-specific branding elements but does not affect carrier logos within the comparison table — those remain accurate carrier representations regardless of brand mode
+
+### 2.3 Number formatting consistency
+
+**Problem:** Currency values are formatted inconsistently. Column B (Current) shows two decimals ($10.00, $25.00, $130.00). Column D (Alternative) shows no decimals ($10, $25, $130). Same field, same intent, different formatting — looks like a data integrity issue.
+
+**Fix:** Apply consistent currency formatting based on the value type, using ExcelJS `numFmt` property on each cell:
+
+- **Copays, allowances, deductibles, OOP maxes, frame allowances, contact allowances** (whole-dollar benefit values): Format `$#,##0` — displays as `$10`, `$130`, `$1,000`
+- **Monthly premiums, annual premiums, employee contribution tiers** (precise dollar amounts): Format `$#,##0.00` — displays as `$6.85`, `$402.48`
+- **Percentages** (% vs Current): Format `+0.0%;-0.0%;0.0%` — displays as `-8.4%`, `+3.2%`, `0.0%`
+- **Dollar deltas** ($ vs Current): Format `+$#,##0.00;-$#,##0.00;$0.00` — displays as `-$33.84`, `+$120.50`
+
+Apply these formats programmatically at cell creation, not as pre-formatted strings.
+
+### 2.4 Column width — fix text truncation
+
+**Problem:** Column C is too narrow. Rows 26 and 27 show "$0 / No chang" — "change" is cut off mid-word. This is a visible quality issue.
+
+**Fix:**
+- Set explicit column widths in the ExcelJS code:
+  - Column A (row labels): width 34
+  - Columns B and C (Current/Renewal sub-columns): width 14 each (combined 28 for the carrier unit)
+  - Columns D, E, F, etc. (Alternative carriers): width 28 each
+- Also fix the underlying string: change "$0 / No change" to simply "No change" — cleaner, fits naturally, and the dollar amount is already implied by context
+- For percentage displays, ensure widths accommodate values like "-100.0%" plus padding
+
+### 2.5 Color treatment for incumbent vs. recommended
+
+**Fix:**
+- **Incumbent (Current + Renewal) column unit:** Light gray background (~5% opacity) for data cells, neutral header treatment
+- **Recommended Alternative column:** Light green background (~8% opacity) for data cells, green accent border on left edge
+- **Non-recommended Alternative columns:** White background, no special treatment
+- This creates a clear visual hierarchy: gray = incumbent baseline, green = recommendation, white = other options for comparison
+
+### 2.6 Premium Summary section — strengthen the comparison
+
+**Problem:** The Premium Summary section is the most important part of the spreadsheet for the broker's client conversation, but it's not visually distinguished from the rest of the data.
+
+**Fix:**
+- Apply a slightly darker background tint to the entire Premium Summary section rows
+- Bold the row labels (Monthly Premium, Annual Premium, % vs Current, $ vs Current)
+- For the % vs Current and $ vs Current rows, use conditional formatting:
+  - Negative values (savings) in green text, bold
+  - Positive values (increases) in red text, bold
+  - Zero or no-change values in gray text, regular weight
+
+### 2.7 Footer treatment
+
+**Fix:**
+- The confidential footer should appear in every sheet, not just the first
+- In broker brand mode, the footer text should reflect the broker's name (e.g., "[Broker Name] · Confidential"). In Paragon mode, it should reflect Paragon. The existing brand mode logic should handle this — confirm it does and adjust if not.
+- Add a generation timestamp footer: "Generated [date]" in small gray text
+- Optional: add a small "Prepared for: [Broker Name]" line in the footer for traceability when in Paragon mode
+
+---
+
+## Part 3 — Sheet Organization
+
+### 3.1 Tab order and naming
+
+**Fix:** Standardize the tab order across all generated spreadsheets:
+1. Summary (only when 2+ coverage lines are included — see 3.2)
+2. Medical
+3. Dental
+4. Vision
+5. Basic Life AD&D
+6. Voluntary Life AD&D (if applicable)
+7. Short-Term Disability
+8. Long-Term Disability
+9. Voluntary STD (if applicable)
+10. Voluntary LTD (if applicable)
+11. Additional / Supplemental (if applicable)
+
+Tab names should match exactly across exports for consistency.
+
+### 3.2 Summary tab — conditional generation
+
+**Logic:** Auto-generate the Summary tab ONLY when the export includes 2 or more coverage lines. For single-coverage-line exports (e.g., Vision-only), skip the Summary tab — it would just duplicate the single coverage tab's data.
+
+**When generated, the Summary tab should contain:**
+- Client name and effective date at the top
+- A consolidated table showing each coverage line, current annual cost, recommended alternative annual cost, and total savings/cost difference
+- A grand total row showing the rolled-up annual impact across all coverage lines
+- The recommendation reasoning summary from the AI in plain English
+
+This is where the "headline number" lives — the single dollar figure the broker uses to lead the client conversation.
+
+**Implementation note:** The conditional logic should be a simple count check at export time. If `coverageLines.length >= 2`, generate Summary tab as the first tab. Otherwise, skip it and start with the coverage line tab(s).
+
+---
+
+## Part 4 — Apply These Standards to PDF Outputs Too
+
+The same structural and formatting principles apply to ReportLab-generated PDFs:
+
+### 4.1 Number formatting consistency
+- Whole-dollar values: no decimals
+- Premium values: two decimals
+- Percentages: one decimal with sign
+- Match the Excel formatting rules exactly so the same data presented in two formats reads identically
+
+### 4.2 Carrier comparison table layout (PDF)
+- Same incumbent-grouping logic: Current and Renewal sub-columns visually grouped under a single carrier header
+- Same color treatment: gray for incumbent, green for recommended
+- Logos sized consistently across all carriers in the table
+- Same row label conventions
+
+### 4.3 Section structure (PDF)
+- Cover page with client name, effective date, broker, prepared by, and active brand (Paragon or broker per brand mode)
+- Executive summary with the headline recommendation and savings number
+- Per-coverage-line detail pages
+- Disclaimer / footnotes page at the end
+- Consistent header and footer on every page, respecting active brand mode
+
+### 4.4 Brand mode parity
+- Both Excel and PDF outputs must respect the existing broker brand mode toggle
+- All typography and structural improvements should work correctly in both Paragon mode and broker brand mode
+- Do not hardcode Paragon-specific colors, logos, or text strings — reference the existing brand mode variables and configuration
+
+---
+
+## Suggested Build Order
+
+1. **First:** Part 1 typography overhaul (font specifications across Excel and PDF) — this is foundational and affects everything else
+2. **Second:** Part 2.3 (number formatting) and Part 2.4 (column widths and truncation fix) — quick wins that fix immediate visible defects
+3. **Third:** Part 2.1 (Current/Renewal column unit treatment) and Part 2.2 (logo standardization) — structural improvements
+4. **Fourth:** Part 2.5 (color treatment) and Part 2.6 (Premium Summary emphasis) — visual hierarchy refinements
+5. **Fifth:** Part 3 (sheet organization including conditional Summary tab) and Part 4 (PDF parity) — broader output improvements
+6. **Throughout:** Verify all changes work correctly in both Paragon mode and broker brand mode
+
+---
+
+## Single Open Item for Patrick
+
+Confirm the Aptos vs. Calibri decision for Excel exports. Aptos is the modern Microsoft Office default and renders correctly on current Microsoft 365 installations. Calibri is the older but more universally compatible default. If maximum compatibility across older Office versions is a priority, use Calibri. Otherwise, default to Aptos for the more contemporary look.

@@ -1,0 +1,39 @@
+Execute the following in two phases. Don't ask for design approval on Phase 1 — just do it. Report back when complete.
+Phase 1 — Cleanup (ship today)
+
+Fix the Audit page crash. Audit.tsx and AuditDetail.tsx import hooks (useListAudits, useCreateAudit, useGetAudit, useListFindings, and 9 others) that don't exist in the generated API client. Either generate the missing hooks against the existing backend endpoints, or if the backend isn't built, hide /audit from the sidebar entirely behind a feature flag until it's real. Do not leave a crashing route in production.
+Fix CommissionImportDialog.tsx line 130. The cast from Record<string, unknown>[] to unknown[][] will crash at runtime on first real import. Fix the type and verify the import flow end-to-end with a test CSV.
+Resolve the Sales / Quotes redundancy. /sales and /quotes are doing the same job and it's the single most confusing thing in the nav. Make /sales a lightweight entry mode of /quotes — keep the simpler create form as an option, but route everything through the Plan Analysis surface. Remove "Sales" as a standalone sidebar item. One destination, two entry depths.
+Strip placeholder UI.
+
+Remove the Help sidebar link entirely until there is real content. A page that is 90% "coming soon" damages credibility more than no page.
+On the Settings page, remove the three rows with "Soon" badges (Integrations, Data Export, Notifications). Keep only the working Clerk profile row. We'll add them back when they ship.
+Remove Time Tracking from the sidebar and routing. It's an agency-management feature, not a broker-platform feature. Archive the code; don't delete it yet, but it should not be reachable from the UI.
+
+
+Resolve the dual rep dashboard. /rep and /dashboard both render rep-appropriate views for sales reps. Pick one canonical route and redirect the other. My preference: /dashboard is the single entry, and it renders the right view based on role. Delete the redundant route.
+
+Phase 2 — Strategic re-audit (after Phase 1 is done)
+The first audit treated Quote Benchmarking as a sub-feature of Plan Analysis. That's wrong. Benchmarking is the platform's only durable competitive moat — anyone can build Plan Analysis, no one can replicate our proprietary rate pool. Re-audit specifically through that lens and answer:
+
+Where is benchmarking surfaced in the broker flow today? Where is it hidden?
+Can a broker run a benchmark without a full plan analysis? If not, should they be able to?
+Where does percentile scoring appear in PDF and Excel exports? Is it the headline or buried?
+Should there be a "Benchmark Library" view showing all benchmarks the firm has run, with aggregate intelligence?
+How does benchmarking surface in the Renewals view? Should a 90-day renewal automatically show how the incumbent rate ranks against the pool?
+
+Then re-audit the CSR/AM role in depth:
+
+What does a real CSR/AM workday look like across renewal coordination, eligibility issues, member service, and broker support?
+Which of those activities is the platform supporting today, and which is it pretending to support?
+The dashboard shows "Pending Tasks" as a KPI number with no task list UI. Either build the task model or remove the KPI. Which?
+Is the service queue actionable, or just a list?
+
+Finally, audit workflow connections specifically:
+
+Renewals → RFP: can a broker start an RFP directly from a renewal card?
+RFP → Plan Analysis: when carrier quotes come back, does the platform auto-create a Plan Analysis or does the broker rebuild it manually?
+Plan Analysis → Benefit Guide: is the handoff one click?
+Plan Analysis → Client share: is there an in-app, white-labeled (broker-branded, not Paragon-branded) view a broker can send to a CFO, or do they still email Excel?
+
+Be direct. Don't be polite. The first audit was honest about UI bloat but missed the strategic layer. This pass needs to fix that.

@@ -1,0 +1,115 @@
+Refactor the entire app UI/UX for consistency across every page.
+
+Goal:
+Create one cohesive Paragon OS Lite interface that feels premium, clean, executive, and easy to scan. Right now each page has different header styles, row layouts, line-item flows, spacing, colors, and text treatment. Standardize the design system and rebuild the page patterns so the app feels like one product.
+
+Brand direction:
+- Premium employee benefits / general agency operating system
+- Clean, modern, broker-facing but internal-ops credible
+- Deep navy / slate foundation
+- White or near-white content surfaces
+- Muted blue accents only where useful
+- Avoid loud gradients, random colors, oversized badges, or clutter
+- Think: polished enterprise dashboard, not startup toy
+
+Global design system:
+Create reusable components and apply them across all pages:
+- AppShell
+- PageHeader
+- SectionHeader
+- DataCard
+- MetricCard
+- StatusBadge
+- PriorityBadge
+- DataTable
+- EmptyState
+- FilterBar
+- ActionButton
+- DetailDrawer or DetailPanel if needed
+
+Navigation:
+- Use one consistent left sidebar or top navigation pattern across the app
+- Active state should be obvious but subtle
+- Page titles should follow the same layout everywhere
+- Include consistent breadcrumbs or section labels if appropriate
+
+Page header standard:
+Every page should use:
+- Small eyebrow label
+- Main page title
+- One short description sentence
+- Optional right-side primary action
+- Optional metric cards underneath
+
+Example:
+Eyebrow: Operations
+Title: Renewal Workflow
+Description: Track renewal activity, carrier movement, broker follow-up, and implementation status from one view.
+
+Tables / line items:
+Standardize all list views into one consistent row pattern:
+- Left: primary item name
+- Under it: secondary context
+- Middle: key metadata columns
+- Right: status, priority, owner, due date, action
+- Use consistent spacing, typography, hover state, borders, and row height
+- Avoid each page inventing its own card/list/table style
+
+Typography:
+- Use one font system consistently
+- Page titles: bold, clean, large but not oversized
+- Section titles: consistent size/weight
+- Body text: readable, muted
+- Metadata: smaller, muted
+- Avoid random all-caps unless used consistently for eyebrow labels
+
+Color system:
+Define tokens and use them everywhere:
+- Background
+- Surface
+- Surface-muted
+- Border
+- Text-primary
+- Text-secondary
+- Text-muted
+- Accent-blue
+- Success
+- Warning
+- Danger
+- Neutral
+
+Status system:
+Normalize all statuses across the app:
+- Not Started
+- In Progress
+- Pending Broker
+- Pending Carrier
+- At Risk
+- Complete
+
+Each status should have one consistent badge style everywhere.
+
+UX improvements:
+- Reduce visual noise
+- Improve scanability
+- Make dense data easier to read
+- Group related information into clear sections
+- Avoid huge blocks of text
+- Use progressive disclosure where pages are crowded
+- Add consistent filters/search/sort where useful
+- Keep primary actions obvious but not loud
+
+Important:
+Do not just change colors. Actually refactor the interface structure.
+Audit every existing page and replace inconsistent patterns with the shared components above.
+Preserve current functionality, routes, mock data, and business logic unless cleanup is necessary.
+Do not remove any important fields.
+Make the app feel like a unified Paragon-branded product.
+
+Output:
+- Implement the refactor directly in the codebase
+- Create or update shared UI components
+- Apply the new system across all pages
+- Remove duplicate styling patterns
+- Make sure the app builds without errors
+- After completion, summarize what pages/components were changed

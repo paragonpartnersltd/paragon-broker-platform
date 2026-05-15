@@ -1,0 +1,144 @@
+# Plan Analysis Screen — Follow-Up Fixes
+
+**Component:** Plan Analysis (Paragon OS)
+**Reference screen:** Blush Cactus — 7/1/26 (current build)
+**Context:** Round 1 captured the recommendation banner, tab separation, and button hierarchy. This document covers the misses and new issues introduced in the current build.
+
+---
+
+## Priority 1 — Critical Fixes (Ship Immediately)
+
+### 1.1 Only one card should be labeled "RECOMMENDED"
+
+**Problem:** Both plan cards currently display the green "★ RECOMMENDED" pill. This contradicts the recommendation banner above, which clearly recommends a single plan (the HDHP at $34,694.40). A broker scanning the cards sees two recommendations, which is confusing and undermines the AI's credibility.
+
+**Change:**
+- Apply the "RECOMMENDED" pill *only* to the plan that matches the recommendation banner's headline plan
+- The other card should get a neutral label: "CURRENT PLAN" if it's the in-force plan, or "ALTERNATIVE" if it's another option
+- Use the standardized three-state labeling system:
+  - **Current Plan** — neutral gray pill
+  - **Alternative** — neutral blue pill
+  - **Recommended** — accent green pill with star icon
+- The recommended card should also get a subtle border treatment (light green border, ~2px) to visually tie it to the recommendation banner
+
+**Implementation note:** The logic determining which card is "Recommended" should derive from the same backend recommendation output that populates the banner. They must always be in sync.
+
+### 1.2 Fix the date inconsistency
+
+**Problem:** The page title says "Blush Cactus — Blush Cactus - 7/1/26" but the metadata line below says "Effective June 1, 2026." These are different dates (July 1 vs. June 1).
+
+**Change:** Pick one source of truth and reflect it in both places. If the effective date is July 1, 2026, the metadata should read "Effective July 1, 2026." If it's June 1, the page title should say 6/1/26.
+
+**Implementation note:** The page title is also displaying the client name twice ("Blush Cactus — Blush Cactus"). Strip the duplicate — should read "Blush Cactus — Medical Renewal 7/1/26" or similar.
+
+### 1.3 Implement diff highlighting on benefit rows (CARRIED OVER FROM ROUND 1)
+
+**Problem:** This was item 1.2 in the original handoff and was not implemented. Currently, all benefit rows display at flat visual weight, even though the differences between the two plans are significant (deductible $1,000 vs $7,550, OOP Max $2,500 vs $7,550, coinsurance 90% vs 100%, Rx structure entirely different).
+
+**Change:** Apply background tints to benefit rows in non-baseline cards based on whether the value is better, worse, or equal compared to the Current Plan card:
+- Light green background (~8-12% opacity) for values *better* than current
+- Light amber/yellow background (~8-12% opacity) for values *worse* than current
+- No tint for values that match current
+
+**Implementation notes:**
+- The Current Plan card is the baseline and gets no tint treatment
+- Add a small legend below the cards: "▮ Better than current   ▮ Worse than current"
+- For HDHP comparisons specifically, note that "worse" deductibles can pair with "better" overall cost — the diff highlighting should show the raw comparison, while the recommendation banner explains the net judgment
+- Calculate diffs in component state from structured plan data — don't try to parse the displayed strings
+
+---
+
+## Priority 2 — Layout and Visual Balance
+
+### 2.1 Reduce the recommendation banner height significantly
+
+**Problem:** The recommendation banner is consuming roughly 30% of the viewport. The decorative green angled-arrow shape on the left side is purely visual flourish that pushes the actual plan cards nearly below the fold.
+
+**Change:**
+- Remove the angled-arrow decorative shape entirely
+- Use a clean rectangular banner with a subtle green left-border accent (4-6px) instead
+- Tighten internal padding from current ~32px to ~16-20px
+- Two-column layout: left column shows the recommendation summary (carrier, price, savings), right column shows the "Why we recommend it" bullets
+- Target total banner height: roughly half of what it currently is
+
+### 2.2 Fix the empty right-side whitespace when only two cards are shown
+
+**Problem:** With two cards, the layout leaves a massive empty right half of the screen. The cards are isolated in the bottom-left quadrant, which looks unfinished and wastes screen real estate.
+
+**Change:** Choose one of the following approaches:
+- **Option A (preferred):** Add a third "ghost" card placeholder with dashed border and a "+ Add Medical Plan" CTA centered inside it. This pulls the "Add Medical Plan 2" button currently sitting alone at the bottom of the page up into the comparison row where it belongs contextually.
+- **Option B:** When fewer than three cards are present, expand each card's width so they fill the available space proportionally (with reasonable max-width caps so they don't become absurdly wide on large screens)
+- **Option C:** Use the right side for a contextual summary panel: a small at-a-glance comparison table, the diff legend, or an "Insights" panel showing additional AI-generated context
+
+Option A is the cleanest because it makes the "add plan" affordance more discoverable while solving the layout problem.
+
+### 2.3 Move the "Add Medical Plan 2" button into the card row
+
+**Problem:** This button currently sits centered at the bottom of the page, far below the cards, which makes it feel disconnected from the comparison context.
+
+**Change:** Replace it with the ghost-card placeholder described in 2.2 Option A. The "+ Add Medical Plan" affordance should always live in the comparison row alongside the existing plan cards.
+
+---
+
+## Priority 3 — Banner Refinements
+
+### 3.1 Fix the off-brand purple/violet price color in the banner
+
+**Problem:** The "$34,694.40" in the recommendation banner is rendered in a purple/violet color that doesn't match the rest of the design system (navy, teal, mint green).
+
+**Change:** Use the navy primary color for the price, matching the rest of the typography hierarchy. The visual emphasis should come from font size and weight, not from a color outside the brand palette.
+
+### 3.2 Eliminate redundant CTAs in the banner
+
+**Problem:** The banner currently has three actions: "View Why This Wins," "Compare All Plans," and the "Regenerate" link. These are mostly redundant:
+- "View Why This Wins" duplicates the four bullet points already shown to the right
+- "Compare All Plans" describes what the page already is
+- "Regenerate" is a real action but is too quiet
+
+**Change:**
+- Remove "View Why This Wins" entirely (the reasoning is already inline)
+- Remove "Compare All Plans" entirely (it's circular)
+- Promote "Regenerate" to a proper outlined button with the refresh icon, sized appropriately for its function
+- Optional: add a single new action button that's actually useful, such as "Generate detailed PDF analysis" or "Email recommendation to broker"
+
+### 3.3 Clarify the "Generated 4/23/2026" timestamp
+
+**Change:** Move the generated-on date to a less prominent position (small text below the banner or in a tooltip on the Regenerate button). It's metadata, not a headline element. Replace with something more useful in the prominent position if anything — for example, the analysis confidence level or the carriers analyzed.
+
+---
+
+## Priority 4 — Carrying Forward From Round 1
+
+These items from the original handoff document remain unimplemented and should be addressed in subsequent sprints:
+
+- **2.2 (original)** — Elevate the "Add SBC" affordance from a small gray link to a proper button or status indicator
+- **2.3 (original)** — Standardize benefit row alignment so rows align horizontally across all cards
+- **3.1 (original)** — Improve "/year" subtext readability (currently very light gray)
+- **3.3 (original)** — Add a "Why this recommendation?" expandable inline panel below the banner for deeper reasoning
+
+---
+
+## What Got Done Well in Round 1 (Don't Touch)
+
+- Recommendation banner concept and content structure (just needs the height/decoration fixes in 2.1)
+- Tab separation: Medical/Dental/Vision/Basic Life AD&D/STD/LTD as primary nav, Re-upload/Summary/Detailed Matrix as secondary toolbar
+- Action button hierarchy: Push to Sold dominant filled green, Export secondary outlined
+- Date format improvement to "June 1, 2026" with "Broker:" label (just fix the date inconsistency in 1.2)
+- The four-bullet "Why we recommend it" content structure is good — keep it
+- Clean removal of the original "AI Recommendation" button now that the recommendation is inline
+
+---
+
+## Suggested Build Order
+
+1. **First (same day):** 1.1 (single recommended card), 1.2 (date fix), 3.1 (banner color)
+2. **Next:** 1.3 (diff highlighting) — the highest-impact remaining item
+3. **Then:** 2.1 (banner height reduction), 2.2 + 2.3 (layout balance with ghost card)
+4. **After:** 3.2 (CTA cleanup), 3.3 (timestamp positioning)
+5. **Subsequent sprints:** Carry-forward items from Round 1
+
+---
+
+## Open Question
+
+The recommendation banner says the HDHP "delivers substantial savings of over $13,000 annually." But the HDHP card shows $34,694.40 and the PPO card shows $9,543.96 — meaning the HDHP costs *$25,000 more* per year, not less. Is the banner reasoning incorrect, or is one of the card prices showing something other than annual premium (employer cost vs. total premium, for example)? This is a data-correctness question that should be resolved before further UX work, because no amount of polish will help if the underlying recommendation logic is wrong.

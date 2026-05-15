@@ -1,0 +1,102 @@
+Build a premium SaaS “Plan Analysis” page for an employee benefits platform (Paragon). This is the pre-analysis state before any plans are uploaded.
+
+This is NOT a generic empty state. It should feel like a high-end decision tool that is ready for input — not a blank screen.
+
+Layout Structure
+1. Header (top)
+Title: “Arizona Baptist — Plan Analysis”
+Subtext: “Compare quotes, surface insights, and recommend the best option.”
+Right side:
+Primary button (purple): “AI Recommendation” (disabled state)
+Secondary: “Export” (disabled)
+Icon button: Upload
+2. Hero Section (THIS IS CRITICAL)
+
+This replaces the generic upload box.
+
+Create a wide, premium card with soft background (light gray/purple tint).
+
+Left side:
+Small pill: “READY WHEN YOU ARE”
+Headline (large, bold):
+“Add Plans to Start Analyzing”
+Subtext:
+“Upload your current plans or multiple quotes and we’ll compare, normalize, and recommend the best option.”
+Primary button (purple): “Upload Plans”
+Secondary text button: “Start with a Template”
+Right side:
+Clean, minimal visual:
+2–3 overlapping “plan cards”
+subtle chart/arrow indicating comparison
+NO cheesy illustration style
+3. Guided Steps (horizontal, below hero)
+
+Add a 3-step visual row:
+
+Upload Plans
+We Analyze + Normalize
+Get Clear Recommendation
+
+Each step should be:
+
+icon + title + 1 line description
+connected visually (line or progression)
+4. Dropzone (secondary, not dominant)
+
+Below steps:
+
+Clean bordered upload area
+Minimal text:
+“Drag & drop plans (PDF, Excel, CSV)”
+Button: “Choose Files”
+Very subtle — not the main focus
+5. Value Preview Section (THIS IS WHAT REPLIT MISSES)
+
+Show what they’ll get AFTER upload:
+
+Create 3 preview cards:
+
+Card 1:
+
+“Side-by-side plan comparison”
+
+show mini fake table UI
+Card 2:
+
+“Cost + savings analysis”
+
+show fake delta (-26% savings)
+Card 3:
+
+“AI recommendation”
+
+“Best value identified based on cost + structure”
+6. AI Footer Bar
+
+Bottom soft highlight:
+
+“AI-Powered Analysis”
+“We’ll normalize messy carrier data and surface clear decisions — no spreadsheets required.”
+
+Design Requirements
+Use Inter font
+Clean spacing, large padding
+Soft shadows, rounded corners
+Accent color: #5333FC (primary)
+Avoid:
+stock illustrations
+empty whitespace with no structure
+giant centered upload box
+Make it feel like:
+Linear / Stripe / Vercel quality
+Not a template SaaS UI
+Tone
+
+This is a broker tool, not a consumer app.
+
+It should feel:
+
+fast
+confident
+operational
+high-trust

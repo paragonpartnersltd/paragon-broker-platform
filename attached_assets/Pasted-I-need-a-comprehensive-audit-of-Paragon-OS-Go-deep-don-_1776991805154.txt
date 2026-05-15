@@ -1,0 +1,61 @@
+I need a comprehensive audit of Paragon OS. Go deep — don't give me 
+a summary, give me a real review.
+
+Inspect the actual code across all three apps (artifacts/paragon, 
+artifacts/api-server, artifacts/mockup-sandbox) and report on the 
+following categories. For each, give me specific file paths and line 
+references where relevant. Be direct about problems.
+
+## 1. Security
+
+- Are any secrets, API keys, or credentials hardcoded anywhere?
+- How is authentication actually enforced on API routes?
+- Are there any routes that skip auth checks or expose data 
+  across tenants?
+- Is input validation happening on user-submitted data?
+- Any obvious injection risks (SQL, XSS, etc.)?
+
+## 2. Code quality
+
+- Dead code — files or functions that aren't imported anywhere
+- Duplicated logic across files that should be consolidated
+- Any particularly messy or hard-to-maintain sections
+- TypeScript errors or `any` types that should be fixed
+- Inconsistent naming or file organization
+
+## 3. Performance
+
+- Any obvious performance problems (N+1 queries, unindexed 
+  database lookups, unoptimized renders, large bundle imports)
+- Places where we're doing expensive work on every render
+- Database queries that could be cached
+
+## 4. Business logic risks
+
+- Edge cases in the quote comparison, RFP, commissions, or 
+  audit logic that could produce wrong numbers
+- Places where error handling is missing and a failure would 
+  silently corrupt data
+- Math or calculation code that isn't tested
+
+## 5. Architecture
+
+- Is the API server / frontend split clean, or is logic 
+  bleeding across layers?
+- Are repositories, services, and routes properly separated?
+- Any anti-patterns worth refactoring before they get worse?
+
+## 6. Deployment readiness
+
+- What environment variables are required for the app to run?
+- Any hardcoded localhost, Replit URLs, or dev-only assumptions?
+- What would break if we deployed this to production today?
+
+## 7. Top 10 priorities
+
+After the above sections, give me a prioritized list of the 10 
+most important issues to fix, with rough effort estimates (small, 
+medium, large) and why each matters.
+
+Format as a clear report. No fluff. Be honest about what's broken 
+or suspect.

@@ -1,0 +1,95 @@
+I'm migrating my Paragon OS platform off Replit and into a local development 
+environment managed by you (Claude Code). I need you to handle the full 
+migration end-to-end. Here's the context and what I need:
+
+## Context
+- Platform: Paragon OS — internal tool for my wholesale general agency 
+  (Paragon Partners). Used by sales consultants for benefits analysis, 
+  plan comparison, ancillary quoting, AI-powered recommendations, and 
+  related broker workflows.
+- Current stack (as far as I know): single-file HTML app (paragon-platform-v8 
+  through v10.html), deployed to Netlify with HTTP basic auth, calls the 
+  Anthropic API (claude-sonnet-4-6), exports Excel via ExcelJS. Also 
+  includes Coverly (small-group quoting platform with the "Nova" AI agent), 
+  PDF generators (Python/ReportLab), and supporting scripts.
+- Source of truth right now: my Replit workspace. I'll provide the Replit 
+  project URL / export when you ask.
+
+## What I need you to do
+
+1. **Inventory first, don't assume.** Before writing any code or making 
+   decisions, ask me for:
+   - The Replit project URL (or a zip export if that's easier)
+   - Whether there are multiple Replit projects (Paragon platform, Coverly, 
+     PDF tools, etc.) or one combined workspace
+   - Any env vars / secrets currently stored in Replit's Secrets tab 
+     (names only — I'll provide values separately)
+   - Which domain(s) the app is currently deployed to (Netlify URLs, 
+     paragonbenefitanalysis.netlify.app, etc.)
+
+2. **Pull everything down.** Walk me through exporting from Replit — either 
+   via `git clone` of the Replit git repo, downloading the zip, or using 
+   the Replit CLI. Pick whichever is cleanest and tell me the exact commands.
+
+3. **Reorganize into a clean local repo structure.** Proposed layout 
+   (adjust if you see something better once you see the code):
+   /paragon-os
+     /apps
+       /platform         (the main benefits analysis tool, v8-v10)
+       /coverly          (small-group quoting + Nova)
+     /tools
+       /pdf-generators   (Python/ReportLab scripts, GlobalMed renewal, etc.)
+       /splash           (splash screen animation)
+     /shared
+       /assets           (logos, brand assets, carrier logos)
+       /templates        (email templates, HubSpot)
+     /docs               (design standards, brand system, naming)
+     .env.example
+     README.md
+     .gitignore
+
+4. **Set up local dev.** For each app:
+   - Install dependencies (note: single-file HTML apps may not need a 
+     package.json; Python tools will need requirements.txt or a pyproject)
+   - Document how to run locally (e.g., `python -m http.server` for the 
+     HTML app, `python script.py` for PDF generators)
+   - Convert Replit's Secrets to a proper .env file with .env.example 
+     checked in (no real values)
+   - Remove any Replit-specific config (.replit, replit.nix, etc.) after 
+     confirming nothing important is in them
+
+5. **Preserve deployment.** Netlify deploy for paragonbenefitanalysis.netlify.app 
+   should keep working. Either:
+   - Connect my new local git repo to the existing Netlify site, OR
+   - Document the manual deploy path if I prefer that
+   Ask me which I want before changing anything.
+
+6. **Git + version control.** Initialize a proper git repo, create a 
+   sensible .gitignore (node_modules, .env, __pycache__, .DS_Store, etc.), 
+   make an initial commit, and ask me whether I want this pushed to a 
+   private GitHub repo under my account.
+
+7. **Document as you go.** Create a README.md at the root that covers:
+   - What Paragon OS is (one paragraph)
+   - The apps inside and what each does
+   - Local dev setup (prerequisites, install, run)
+   - Deployment process
+   - Env vars (referencing .env.example)
+   - Where design standards and brand assets live
+
+8. **Flag anything broken or unclear.** If you find dead code, duplicate 
+   files (e.g., v8, v9, v10 of the same thing — I may only want the latest), 
+   hardcoded secrets, references to Replit-only APIs, or anything else 
+   suspicious, surface it and ask before fixing. Don't silently prune.
+
+## Working style
+- I'm direct — give me honest takes, not just execution. If my file structure 
+  is bad, say so.
+- Ask clarifying questions in batches, not one at a time.
+- Show me the proposed plan before you start, and check in at major steps. 
+- Don't rewrite working code unless I ask. This is a migration, not a refactor.
+
+## Start here
+Ask me for the Replit URL(s), whether it's one project or several, and 
+confirm the local path where you want to put the new /paragon-os folder. 
+Once I answer, draft the migration plan and show it to me before executing.

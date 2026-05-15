@@ -1,0 +1,20 @@
+1. Collapse the upload box when data is present.
+Right now it's a ~80px tall card sitting above everything, taking prime real estate even after quotes are loaded. Once a column has data, shrink it to a single slim bar — "↑ Upload additional quote" as a text link or small button inline with the cols/ER controls row. Full upload UI only shows when all columns are empty.
+2. Move cols control and ER contributions up into the header row.
+"5 cols ± " and "ER Contributions" are sitting on their own orphaned line between the tabs and the premium comparison. That's a wasted row. Pull them flush right into the same row as the page title and Export/Push to Sold buttons, or at minimum into the tabs bar right side. They're settings, not content.
+3. The Annual Premium Comparison block needs to be the hero, not an afterthought.
+Right now it's small text sitting above the cards. The numbers ($41,950 / $53,516 / $42,112) are the most important thing on the page and they're rendered smaller than the "PROPOSED 1" label below them. Flip the hierarchy — make those numbers 24–28px, the carrier names 12px above them, and the delta callout clearly green/red. Remove "vs." as a standalone word, it's visual noise.
+4. Kill "PROPOSED 1/2/3/4" as the primary column label.
+The carrier name is what the broker cares about. "Proposed 1" is an internal slot number — it means nothing to Darren Griffith. Carrier name should be the dominant label in the column header. "Proposed N" can be a tiny badge or disappear entirely.
+5. The carrier card is doing double duty as both input form and display.
+The logo + editable name input + plan type fields inside each card makes populated columns look like unpopulated ones. When data is present, lock those fields — show them as read-only text, not inputs. A small edit icon (pencil) on hover is enough to signal they're editable. This one change alone will make the whole page feel less like a form.
+6. "Upload & Parse" button inside each column should only appear on empty columns.
+Four populated columns all showing "Upload & Parse" at the top creates visual repetition that reads as clutter. On populated columns, replace it with a small "Replace quote" link on hover or in the edit state only.
+7. Truncated labels in the data rows ("Deductible / Individ...") need to be fixed.
+Either widen the label column slightly, abbreviate intentionally ("Ded. / Individual"), or allow the label to wrap to two lines at a smaller font size. Truncation with "..." looks unfinished in a client-facing tool.
+8. Coinsurance values are inconsistent (1.00 vs 100%).
+Some columns show 1.00, others show 100%. Normalize to percentage display throughout. This is a data formatting issue but it reads as a bug.
+9. The page title "Ancillary Matrix" should include the client name more prominently.
+Right now "Arizona Baptist" is in the small meta line below. Either move it into the title (Arizona Baptist — Ancillary Matrix) or make the meta line slightly larger. A broker pulling this up mid-call needs to confirm the client at a glance.
+10. Add a visual indicator for the recommended column.
+Nothing on screen tells you which alternative to pick. A subtle green top border or "Recommended" badge on the best-value column costs nothing visually and does a lot of work for the broker.

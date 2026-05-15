@@ -1,0 +1,1444 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Paragon Broker Operating Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: groups
+    description: Employer group operations
+  - name: audits
+    description: Membership audit operations
+  - name: findings
+    description: Audit finding operations
+  - name: sales
+    description: Sales analysis operations
+  - name: commissions
+    description: Commission tracking operations
+  - name: dashboard
+    description: Dashboard summary operations
+  - name: anthropic
+    description: Anthropic AI chat operations
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # ── DASHBOARD ───────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard KPI summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-audits:
+    get:
+      operationId: getRecentAudits
+      tags: [dashboard]
+      summary: Get recent audits for dashboard feed
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Recent audits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditSummary"
+
+  # ── GROUPS ───────────────────────────────────────────────────────────────────
+  /groups:
+    get:
+      operationId: listGroups
+      tags: [groups]
+      summary: List all employer groups for the current broker
+      responses:
+        "200":
+          description: List of groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Group"
+    post:
+      operationId: createGroup
+      tags: [groups]
+      summary: Create a new employer group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGroupBody"
+      responses:
+        "201":
+          description: Created group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+
+  /groups/{id}:
+    get:
+      operationId: getGroup
+      tags: [groups]
+      summary: Get a specific group
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateGroup
+      tags: [groups]
+      summary: Update a group
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGroupBody"
+      responses:
+        "200":
+          description: Updated group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+    delete:
+      operationId: deleteGroup
+      tags: [groups]
+      summary: Delete a group
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── AUDITS ───────────────────────────────────────────────────────────────────
+  /audits:
+    get:
+      operationId: listAudits
+      tags: [audits]
+      summary: List audits for the current broker
+      parameters:
+        - name: groupId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, complete, flagged]
+      responses:
+        "200":
+          description: List of audits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Audit"
+    post:
+      operationId: createAudit
+      tags: [audits]
+      summary: Create a new audit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAuditBody"
+      responses:
+        "201":
+          description: Created audit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Audit"
+
+  /audits/{id}:
+    get:
+      operationId: getAudit
+      tags: [audits]
+      summary: Get a specific audit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Audit"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAudit
+      tags: [audits]
+      summary: Update audit status or metadata
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAuditBody"
+      responses:
+        "200":
+          description: Updated audit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Audit"
+    delete:
+      operationId: deleteAudit
+      tags: [audits]
+      summary: Delete an audit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── FINDINGS ─────────────────────────────────────────────────────────────────
+  /audits/{auditId}/findings:
+    get:
+      operationId: listFindings
+      tags: [findings]
+      summary: List findings for an audit
+      parameters:
+        - name: auditId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critical, warning, info]
+      responses:
+        "200":
+          description: List of findings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Finding"
+    post:
+      operationId: createFinding
+      tags: [findings]
+      summary: Add a finding to an audit
+      parameters:
+        - name: auditId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFindingBody"
+      responses:
+        "201":
+          description: Created finding
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Finding"
+
+  /audits/{auditId}/findings/{id}:
+    delete:
+      operationId: deleteFinding
+      tags: [findings]
+      summary: Delete a finding
+      parameters:
+        - name: auditId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── SALES ANALYSES ────────────────────────────────────────────────────────────
+  /sales:
+    get:
+      operationId: listSalesAnalyses
+      tags: [sales]
+      summary: List sales analyses for the current broker
+      parameters:
+        - name: groupId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of sales analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SalesAnalysis"
+    post:
+      operationId: createSalesAnalysis
+      tags: [sales]
+      summary: Create a new sales analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSalesAnalysisBody"
+      responses:
+        "201":
+          description: Created sales analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesAnalysis"
+
+  /sales/{id}:
+    get:
+      operationId: getSalesAnalysis
+      tags: [sales]
+      summary: Get a specific sales analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sales analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesAnalysis"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteSalesAnalysis
+      tags: [sales]
+      summary: Delete a sales analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── COMMISSIONS ───────────────────────────────────────────────────────────────
+  /commissions:
+    get:
+      operationId: listCommissions
+      tags: [commissions]
+      summary: List commissions for the current broker
+      parameters:
+        - name: groupId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [earned, paid, pending]
+      responses:
+        "200":
+          description: List of commissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Commission"
+    post:
+      operationId: createCommission
+      tags: [commissions]
+      summary: Create a commission record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommissionBody"
+      responses:
+        "201":
+          description: Created commission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Commission"
+
+  /commissions/summary:
+    get:
+      operationId: getCommissionSummary
+      tags: [commissions]
+      summary: Get commission totals and breakdowns
+      responses:
+        "200":
+          description: Commission summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommissionSummary"
+
+  /commissions/{id}:
+    patch:
+      operationId: updateCommission
+      tags: [commissions]
+      summary: Update a commission record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCommissionBody"
+      responses:
+        "200":
+          description: Updated commission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Commission"
+    delete:
+      operationId: deleteCommission
+      tags: [commissions]
+      summary: Delete a commission record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── CONTROL TOWER ─────────────────────────────────────────────────────────
+  /control-tower/summary:
+    get:
+      operationId: getControlTowerSummary
+      tags: [control-tower]
+      summary: Get control tower executive summary
+      responses:
+        "200":
+          description: Control tower summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerSummary"
+
+  /control-tower/funnel:
+    get:
+      operationId: getControlTowerFunnel
+      tags: [control-tower]
+      summary: Get pipeline funnel stages
+      responses:
+        "200":
+          description: Pipeline funnel
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FunnelStage"
+
+  /control-tower/carrier-leaderboard:
+    get:
+      operationId: getCarrierLeaderboard
+      tags: [control-tower]
+      summary: Get carrier performance leaderboard
+      responses:
+        "200":
+          description: Carrier leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CarrierRanking"
+
+  /control-tower/exceptions:
+    get:
+      operationId: getControlTowerExceptions
+      tags: [control-tower]
+      summary: Get reconciliation exceptions
+      responses:
+        "200":
+          description: Exception list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CtException"
+
+  /control-tower/renewals:
+    get:
+      operationId: getControlTowerRenewals
+      tags: [control-tower]
+      summary: Get upcoming renewals
+      responses:
+        "200":
+          description: Upcoming renewals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CtRenewal"
+
+  /renewals:
+    get:
+      operationId: listRenewals
+      tags: [renewals]
+      summary: List all renewals with optional window filter
+      parameters:
+        - in: query
+          name: daysAhead
+          schema:
+            type: integer
+          required: false
+          description: Filter to renewals within this many days (omit for all)
+      responses:
+        "200":
+          description: Renewal list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CtRenewal"
+
+  /control-tower/feed-health:
+    get:
+      operationId: getControlTowerFeedHealth
+      tags: [control-tower]
+      summary: Get data source feed health
+      responses:
+        "200":
+          description: Feed health status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeedHealth"
+
+  /control-tower/seed:
+    post:
+      operationId: seedControlTowerData
+      tags: [control-tower]
+      summary: Seed demo data for control tower
+      responses:
+        "200":
+          description: Seed result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                required:
+                  - success
+                  - message
+
+  # ── ANTHROPIC AI ─────────────────────────────────────────────────────────────
+  /anthropic/conversations:
+    get:
+      operationId: listAnthropicConversations
+      tags: [anthropic]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnthropicConversation"
+    post:
+      operationId: createAnthropicConversation
+      tags: [anthropic]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnthropicConversationBody"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicConversation"
+  /anthropic/conversations/{id}:
+    get:
+      operationId: getAnthropicConversation
+      tags: [anthropic]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+    delete:
+      operationId: deleteAnthropicConversation
+      tags: [anthropic]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicError"
+  /anthropic/conversations/{id}/messages:
+    get:
+      operationId: listAnthropicMessages
+      tags: [anthropic]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnthropicMessage"
+    post:
+      operationId: sendAnthropicMessage
+      tags: [anthropic]
+      summary: Send a message and receive an AI response (SSE stream)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendAnthropicMessageBody"
+      responses:
+        "200":
+          description: SSE stream of assistant response chunks
+          content:
+            text/event-stream: {}
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    AnthropicConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    AnthropicMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    CreateAnthropicConversationBody:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    SendAnthropicMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+    AnthropicConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnthropicMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+    AnthropicError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DashboardSummary:
+      type: object
+      properties:
+        auditsThisMonth:
+          type: integer
+        overbillingRecovered:
+          type: number
+        activeGroups:
+          type: integer
+        pendingCommissions:
+          type: number
+        auditsLastMonth:
+          type: integer
+        overbillingLastMonth:
+          type: number
+        groupsLastMonth:
+          type: integer
+      required:
+        - auditsThisMonth
+        - overbillingRecovered
+        - activeGroups
+        - pendingCommissions
+        - auditsLastMonth
+        - overbillingLastMonth
+        - groupsLastMonth
+
+    AuditSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        groupName:
+          type: string
+        carrier:
+          type: string
+        period:
+          type: string
+        status:
+          type: string
+          enum: [pending, complete, flagged]
+        findingsCount:
+          type: integer
+        overbillingAmount:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - groupName
+        - carrier
+        - period
+        - status
+        - findingsCount
+        - overbillingAmount
+        - createdAt
+
+    Group:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        carrier:
+          type: string
+        policyNumber:
+          type: ["string", "null"]
+        memberCount:
+          type: ["integer", "null"]
+        renewalDate:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        county:
+          type: ["string", "null"]
+        industry:
+          type: ["string", "null"]
+        brokerUserId:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - carrier
+        - brokerUserId
+        - createdAt
+        - updatedAt
+
+    CreateGroupBody:
+      type: object
+      properties:
+        name:
+          type: string
+        carrier:
+          type: string
+        policyNumber:
+          type: ["string", "null"]
+        memberCount:
+          type: ["integer", "null"]
+        renewalDate:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        county:
+          type: ["string", "null"]
+        industry:
+          type: ["string", "null"]
+      required:
+        - name
+        - carrier
+
+    UpdateGroupBody:
+      type: object
+      properties:
+        name:
+          type: string
+        carrier:
+          type: string
+        policyNumber:
+          type: ["string", "null"]
+        memberCount:
+          type: ["integer", "null"]
+        renewalDate:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        county:
+          type: ["string", "null"]
+        industry:
+          type: ["string", "null"]
+
+    Audit:
+      type: object
+      properties:
+        id:
+          type: integer
+        groupId:
+          type: integer
+        groupName:
+          type: string
+        carrier:
+          type: string
+        parentAuditId:
+          type: ["integer", "null"]
+        lineOfCoverage:
+          type: ["string", "null"]
+          enum: [medical, dental, vision, basic_life, vol_life, std, ltd, accident, critical_illness, hospital, other, null]
+        isPackage:
+          type: boolean
+        lineAudits:
+          type: array
+          items:
+            $ref: "#/components/schemas/Audit"
+        period:
+          type: string
+        type:
+          type: string
+          enum: [membership, sales]
+        status:
+          type: string
+          enum: [pending, complete, flagged]
+        findingsCount:
+          type: integer
+        overbillingAmount:
+          type: number
+        notes:
+          type: ["string", "null"]
+        brokerUserId:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - groupId
+        - groupName
+        - carrier
+        - isPackage
+        - period
+        - type
+        - status
+        - findingsCount
+        - overbillingAmount
+        - brokerUserId
+        - createdAt
+        - updatedAt
+
+    CreateAuditBody:
+      type: object
+      properties:
+        groupId:
+          type: integer
+        period:
+          type: string
+        type:
+          type: string
+          enum: [membership, sales]
+        notes:
+          type: ["string", "null"]
+        parentAuditId:
+          type: ["integer", "null"]
+        lineOfCoverage:
+          type: ["string", "null"]
+          enum: [medical, dental, vision, basic_life, vol_life, std, ltd, accident, critical_illness, hospital, other, null]
+        carrier:
+          type: ["string", "null"]
+        lines:
+          type: array
+          description: "If provided, creates a package with these line children in one call"
+          items:
+            type: object
+            properties:
+              lineOfCoverage:
+                type: string
+                enum: [medical, dental, vision, basic_life, vol_life, std, ltd, accident, critical_illness, hospital, other]
+              carrier:
+                type: string
+            required:
+              - lineOfCoverage
+              - carrier
+      required:
+        - groupId
+        - period
+        - type
+
+    UpdateAuditBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, complete, flagged]
+        notes:
+          type: ["string", "null"]
+        overbillingAmount:
+          type: number
+
+    Finding:
+      type: object
+      properties:
+        id:
+          type: integer
+        auditId:
+          type: integer
+        memberName:
+          type: string
+        issueType:
+          type: string
+        severity:
+          type: string
+          enum: [critical, warning, info]
+        description:
+          type: string
+        amount:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - auditId
+        - memberName
+        - issueType
+        - severity
+        - description
+        - createdAt
+
+    CreateFindingBody:
+      type: object
+      properties:
+        memberName:
+          type: string
+        issueType:
+          type: string
+        severity:
+          type: string
+          enum: [critical, warning, info]
+        description:
+          type: string
+        amount:
+          type: ["number", "null"]
+      required:
+        - memberName
+        - issueType
+        - severity
+        - description
+
+    SalesAnalysis:
+      type: object
+      properties:
+        id:
+          type: integer
+        groupId:
+          type: integer
+        groupName:
+          type: string
+        title:
+          type: string
+        renewalCarrier:
+          type: string
+        renewalPremium:
+          type: ["number", "null"]
+        alternativeCarrier:
+          type: ["string", "null"]
+        alternativePremium:
+          type: ["number", "null"]
+        memberCount:
+          type: ["integer", "null"]
+        savings:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        brokerUserId:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - groupId
+        - groupName
+        - title
+        - renewalCarrier
+        - brokerUserId
+        - createdAt
+        - updatedAt
+
+    CreateSalesAnalysisBody:
+      type: object
+      properties:
+        groupId:
+          type: integer
+        title:
+          type: string
+        renewalCarrier:
+          type: string
+        renewalPremium:
+          type: ["number", "null"]
+        alternativeCarrier:
+          type: ["string", "null"]
+        alternativePremium:
+          type: ["number", "null"]
+        memberCount:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+      required:
+        - groupId
+        - title
+        - renewalCarrier
+
+    Commission:
+      type: object
+      properties:
+        id:
+          type: integer
+        groupId:
+          type: integer
+        groupName:
+          type: string
+        carrier:
+          type: string
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [earned, paid, pending]
+        period:
+          type: string
+        paidAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        brokerUserId:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - groupId
+        - groupName
+        - carrier
+        - amount
+        - status
+        - period
+        - brokerUserId
+        - createdAt
+        - updatedAt
+
+    CreateCommissionBody:
+      type: object
+      properties:
+        groupId:
+          type: integer
+        carrier:
+          type: string
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [earned, paid, pending]
+        period:
+          type: string
+        paidAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+      required:
+        - groupId
+        - carrier
+        - amount
+        - status
+        - period
+
+    UpdateCommissionBody:
+      type: object
+      properties:
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [earned, paid, pending]
+        paidAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    CommissionSummary:
+      type: object
+      properties:
+        totalEarned:
+          type: number
+        totalPaid:
+          type: number
+        totalPending:
+          type: number
+        byCarrier:
+          type: array
+          items:
+            type: object
+            properties:
+              carrier:
+                type: string
+              total:
+                type: number
+            required:
+              - carrier
+              - total
+      required:
+        - totalEarned
+        - totalPaid
+        - totalPending
+        - byCarrier
+
+    ControlTowerSummary:
+      type: object
+      properties:
+        totalPremium:
+          type: number
+        totalLives:
+          type: integer
+        activeCases:
+          type: integer
+        pipelineValue:
+          type: number
+        pipelineCaseCount:
+          type: integer
+        commissionYTD:
+          type: number
+        commissionExpected:
+          type: number
+        openExceptions:
+          type: integer
+        renewals30:
+          type: integer
+        openRfps:
+          type: integer
+        feedHealth:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedHealth"
+      required:
+        - totalPremium
+        - totalLives
+        - activeCases
+        - pipelineValue
+        - pipelineCaseCount
+        - commissionYTD
+        - commissionExpected
+        - openExceptions
+        - renewals30
+        - openRfps
+        - feedHealth
+
+    FunnelStage:
+      type: object
+      properties:
+        stage:
+          type: string
+        count:
+          type: integer
+        premium:
+          type: number
+      required:
+        - stage
+        - count
+        - premium
+
+    CarrierRanking:
+      type: object
+      properties:
+        carrier:
+          type: string
+        casesWon:
+          type: integer
+        totalPremium:
+          type: number
+        writtenPremium:
+          type: number
+        pctChange:
+          type: number
+      required:
+        - carrier
+        - casesWon
+        - totalPremium
+        - writtenPremium
+        - pctChange
+
+    CtException:
+      type: object
+      properties:
+        id:
+          type: integer
+        caseId:
+          type: ["integer", "null"]
+        policyId:
+          type: ["integer", "null"]
+        exceptionType:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, critical]
+        description:
+          type: string
+        status:
+          type: string
+          enum: [open, investigating, resolved, dismissed]
+        createdAt:
+          type: string
+        resolvedAt:
+          type: ["string", "null"]
+      required:
+        - id
+        - exceptionType
+        - severity
+        - description
+        - status
+        - createdAt
+
+    CtRenewal:
+      type: object
+      properties:
+        id:
+          type: integer
+        employerName:
+          type: string
+        effectiveDate:
+          type: ["string", "null"]
+        annualPremium:
+          type: number
+        totalLives:
+          type: ["integer", "null"]
+        assignedRep:
+          type: ["string", "null"]
+        status:
+          type: string
+        linesOfBusiness:
+          type: ["string", "null"]
+        segment:
+          type: ["string", "null"]
+      required:
+        - id
+        - employerName
+        - annualPremium
+        - status
+
+    FeedHealth:
+      type: object
+      properties:
+        id:
+          type: integer
+        source:
+          type: string
+        lastSyncAt:
+          type: ["string", "null"]
+        recordsSynced:
+          type: ["integer", "null"]
+        errorsCount:
+          type: ["integer", "null"]
+        healthScore:
+          type: ["integer", "null"]
+      required:
+        - source

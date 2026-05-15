@@ -1,0 +1,34 @@
+
+
+Redesign the Plan Analysis detail page for Paragon OS — an employee benefits brokerage platform. The current layout wastes vertical space, duplicates content, and buries the most important information.
+Page purpose: A broker reviews an AI-generated recommendation for a group's ancillary renewal (dental, vision, life, etc.), compares the current carrier against alternatives, and decides whether to push the recommendation to the client as "Sold."
+Redesign requirements:
+
+Collapse the header. Combine the page title, effective date, broker, and Plan Analysis tag into a single compact bar (~80px tall). Move Export and Push to Sold to the right side of this bar. Add a status pill (Draft / Under Review / Sent / Sold) next to the title so the user always knows where this renewal stands.
+Rebuild the recommendation card as a single source of truth. Kill the duplicate paragraph + bullet list. Use this structure:
+
+Top: a hero stat — "$3,099.36 saved annually (31%)" as the largest element on the page, with a small sparkline or delta indicator.
+Below it: a one-sentence recommendation headline.
+Then: 3 reasoning bullets with icons (savings, coverage, risk) — these are the only place the rationale appears.
+Bottom-right footer of the card: tiny "Generated 5/14/26 · Regenerate" link, not a button.
+
+
+Group the toolbar logically. Create two clear clusters separated by a vertical divider:
+
+Left: coverage type filter (Dental / Vision / + More) as a segmented control, with a count badge per type.
+Right: upload actions (Upload Renewal, Upload Quotes) as a single split-button or dropdown, plus a clearly-styled Summary / Detailed Matrix toggle (use a proper toggle component, not pill text).
+
+
+Plan comparison cards should sit in a clean responsive grid (3 columns desktop, 1 mobile). Each card needs: carrier logo, plan type pill (Current / Alternative / Recommended), monthly + annual premium, 3-4 key benefit highlights, and a delta vs. current plan. The empty "add plan" slot should be a quiet dashed tile with a "+ Add quote" link — not the same visual weight as a real plan.
+Normalize the color system. Pick one primary green for CTAs and brand, one success green for savings/positive deltas, neutral grays for everything else. The Recommended pill, savings figure, and Push to Sold button should share the same exact green.
+Left-align section headers like "Dental Plan 1" with the card grid below them. No centered section labels.
+Fix the sidebar icon clipping — icons are getting cut off at the left edge of the nav rail.
+
+Constraints:
+
+Use Tailwind + shadcn/ui components.
+Maintain the current dark sidebar / light content area split.
+Mobile breakpoint at 768px — stack recommendation card content vertically and turn the plan grid into a horizontal scroll.
+Above-the-fold (1440x900) must show: header bar, full recommendation card, toolbar, and the top of the first row of plan cards. Right now the user can't see any actual plan data without scrolling.
+
+Deliverable: A single React component (or HTML mockup) for the redesigned page with realistic placeholder data matching the screenshot's content.

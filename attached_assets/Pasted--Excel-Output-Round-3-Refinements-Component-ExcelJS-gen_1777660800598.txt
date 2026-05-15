@@ -1,0 +1,150 @@
+# Excel Output — Round 3 Refinements
+
+**Component:** ExcelJS-generated spreadsheet output from Plan Analysis feature (Paragon OS)
+**Reference file:** Arizona Baptist — Plan Analysis (Voluntary Accident tab, current build)
+**Context:** Round 2 fixes are largely working — carrier column units, logos, color treatment, and Premium Summary all look good. This round addresses remaining issues with the masthead, content fit, and overall sizing.
+
+---
+
+## Priority 1 — Critical Fixes
+
+### 1.1 Remove the print-area page break line above the plan benefits
+
+**Problem:** A horizontal line appears across the top of the data zone (above the Carrier logos / column headers row), which is Excel's print area / page break indicator. This creates a visual artifact that brokers will see on first open and looks like an unintended design element.
+
+**Fix:**
+- Set the workbook's default view to **Normal** (not Page Break Preview) when the file is generated. In ExcelJS this is set on the worksheet's `views` property: `worksheet.views = [{ state: 'normal' }]`
+- Reset/clear any explicit print area that's been set unnecessarily. If a print area is needed for multi-page printing, define it programmatically based on actual content extent rather than a fixed range
+- If the masthead is intended to repeat at the top of every printed page (which is good UX for printed deliverables), use Excel's **Print Titles** feature via `worksheet.pageSetup.printTitlesRow = '1:3'` (or whatever range covers the masthead) — this preserves the repeating header behavior on print without showing a hard page break line in Normal view
+- The result: when a broker opens the file, there should be no horizontal line separating the masthead from the data zone — the page should read as one continuous designed object
+
+### 1.2 Match the masthead styling to the platform UI
+
+**Problem:** The current Excel masthead is a generic dark navy block. It doesn't carry forward the typographic hierarchy and metadata treatment used in the in-app Plan Analysis page header. Brokers will perceive this as a different design system rather than a continuation of the platform.
+
+**Fix — bring the masthead in line with the platform UX:**
+
+**Top row (title):**
+- Text: "[Client Name] — Plan Analysis" (e.g., "Arizona Baptist — Plan Analysis")
+- Font: Aptos 16pt Bold (or 18pt depending on visual balance with the data zone)
+- Color: White text on dark navy (#0B1C2E or current Paragon navy) background
+- Row height: ~36 pixels to give the title proper presence
+- Left-aligned with consistent left padding (~12-16 pixels from cell edge)
+
+**Second row (metadata):**
+- Text format: "Effective: [Long-form date] · Broker: [Broker Name], [Brokerage] · Prepared by: [Preparer Name]"
+- Example: "Effective: June 1, 2026 · Broker: Darren Griffith, Acrisure · Prepared by: Patrick Hart"
+- Use long-form date format (Month Day, Year) — never the YYYY-MM-DD format currently displayed
+- Font: Aptos 10pt Regular
+- Color: Light gray (~70% white opacity) text on the same dark navy background
+- Row height: ~22 pixels
+- Left-aligned matching the title
+
+**Visual spacing:**
+- The masthead should feel like a unified two-line header block, not two separate rows
+- Consider a subtle 1-2px lighter accent line between the title row and metadata row, or just rely on the typographic hierarchy difference to separate them
+- The masthead block should have generous height overall (approximately 60-70 pixels combined) so it visually anchors the top of the spreadsheet
+
+**Implementation note:** The masthead's typography should mirror the platform's Plan Analysis page header treatment as closely as possible within Excel's rendering constraints. The goal is for a broker who looks at the Excel export immediately after working in the platform to perceive them as the same product.
+
+### 1.3 Fix remaining cell content truncation
+
+**Problem:** Despite Round 2 column width fixes, some cells are still truncating content. Visible examples:
+- Accidental Death row, Current column: "$10,000 employee, $20,000 spouse, $10,0..." — truncated mid-value
+- Hospital Daily Confinement row: "$300/day up to 1 year" appears to be at or near the column edge
+- Likely affects other long-string benefit values across rows
+
+**Fix:**
+- Audit ALL benefit detail rows for the longest possible string value, then set column widths to accommodate that string plus padding
+- Specifically for compound benefit strings (like the Accidental Death row showing employee/spouse/child amounts), consider one of these approaches:
+  - **Option A (preferred):** Increase the carrier column unit width to fit the longest string (likely needs widths of 32-36 character units rather than 28)
+  - **Option B:** Break compound values onto multiple lines within the cell using `\n` line breaks and enable cell text wrapping (`alignment: { wrapText: true, vertical: 'top' }`). Then increase row height to accommodate. This produces a cleaner read for compound values like "$10,000 employee / $20,000 spouse / $5,000 child"
+  - **Option C:** Restructure the data display to use a single value with the most-relevant component (e.g., just employee amount) and footnote the breakdown elsewhere
+- Run a width validation check during export: for each column, find the maximum string length of values in that column, and ensure column width is `maxLength + padding`. ExcelJS allows programmatic width setting per column; use this to auto-fit based on actual data rather than hardcoded widths
+
+### 1.4 Increase overall spreadsheet sizing to read at "100% zoom = 125% feel"
+
+**Problem:** The spreadsheet at default 100% zoom feels visually small. The data zone below the masthead doesn't have the visual presence of a polished deliverable. The broker's instinct is to manually zoom in to ~125% to make it feel right.
+
+**Fix — increase visual density without changing zoom:**
+
+**Row heights:**
+- Default data row height: increase from current (likely ~16-18px) to **24px**
+- Section header rows (CARRIER INFO, PLAN DESIGN, ENROLLMENT & RATES, PREMIUM SUMMARY): **28px**
+- Logo row: **48-54px** to give carrier logos proper presence
+- Carrier column header row (Current/Renewal/Alternative 1 labels): **24px**
+
+**Font sizes (slight increase from Round 2 specs):**
+- Body data cells: **Aptos 11pt Regular** (up from 10pt)
+- Row labels in column A: **Aptos 11pt Regular** (up from 10pt)
+- Section header rows: **Aptos 12pt Bold** (up from 11pt)
+- Carrier column labels (Current/Renewal/Alternative): **Aptos 11pt Bold**
+- Title in masthead: **Aptos 16-18pt Bold**
+- Metadata subline: **Aptos 10pt Regular**
+- Footer: **Aptos 9pt Italic**
+
+**Column widths (slight increase):**
+- Column A (row labels): **width 38** (up from 34)
+- Current/Renewal sub-columns: **width 16 each** (combined 32 for the carrier unit, up from 28)
+- Alternative carrier columns: **width 32 each** (up from 28)
+
+**The combined effect:** Larger typography + taller rows + wider columns = a spreadsheet that reads at default 100% zoom the way it currently reads at 125%. No user manual zoom required.
+
+---
+
+## Priority 2 — Smaller Polish
+
+### 2.1 Footer treatment
+
+**Current:** "Acrisure · Confidential · Generated May 1, 2026" — small italic gray text at bottom-left.
+
+**Fix:**
+- Date format: "Generated: May 1, 2026" (with colon and space, parallel to the masthead metadata)
+- Position: bottom-left, with generous left margin matching the masthead alignment
+- Consider adding a right-aligned counterpart on the same row: "Page X of Y" if the workbook has pagination, or "[Tab Name] · [Tab X of Y]" for tab navigation context
+- Font remains Aptos 9pt Italic, light gray
+
+### 2.2 Em-dash treatment in empty cells
+
+**Current:** Empty cells correctly show "—" (em-dash) rather than blank, which is good. But the em-dash treatment is the same color/weight as actual data, which can read as visually equivalent to populated cells.
+
+**Fix:**
+- Render em-dashes in light gray (~50% opacity) so they recede visually
+- This makes the populated data cells "pop" by comparison and improves scannability
+
+### 2.3 Annual Premium row needs a "savings" row directly below
+
+**Observation:** Right now Premium Summary shows Monthly Premium → Annual Premium → % vs Current → $ vs Current. For Alternative columns where data is fully populated (not the case in this voluntary accident screenshot but applicable to medical/dental/vision tabs), the % vs Current and $ vs Current rows are the most important rows in the entire spreadsheet — they're what the broker uses to lead the client conversation.
+
+**Fix:**
+- Strengthen the visual emphasis on the % vs Current and $ vs Current rows specifically
+- Consider a subtle background tint behind those two rows (slightly darker than the rest of Premium Summary)
+- Bold the values in those rows, with the existing color coding (green for savings, red for increases, gray for no change)
+- Make sure these rows render with the right font size to be the most legible items on the page
+
+---
+
+## What's Working — Don't Touch
+
+- Carrier logo treatment (size, alignment, placement above column headers) — clean
+- Color coding for Alternative columns (green for first alternative, yellow for second, etc.) — works well, gives quick visual differentiation
+- Section divider rows with dark navy bg + white text — strong visual rhythm
+- "Current" and "Renewal" sub-column labels under the unified Guardian header — exactly the structure we wanted
+- "No change" text in light blue/gray for renewal pass-through rows — good visual signal
+- Footer placement and content structure — minor tweaks above but the foundation is correct
+- Confidentiality and brand mode handling appears to be working correctly
+
+---
+
+## Suggested Build Order
+
+1. **First:** 1.1 (remove page break line) and 1.2 (masthead match to platform UI) — these are visible-on-first-glance fixes
+2. **Second:** 1.4 (overall sizing increase) — biggest perceived quality improvement, changes the feel of the entire deliverable
+3. **Third:** 1.3 (remaining truncation fixes) — depends on 1.4 since wider columns will partially solve truncation; remaining truncation gets fixed with text wrapping or restructuring
+4. **Fourth:** Priority 2 polish items
+
+---
+
+## Open Question
+
+For compound benefit strings like the Accidental Death values (employee/spouse/child amounts in one cell), should the agent restructure these as multi-line values within a single cell (using text wrapping) or keep them as single-line strings with wider columns to accommodate? Multi-line is more readable but increases row heights variably across rows; single-line is more uniform but requires wider columns. Recommend testing both with the agent and choosing based on visual feel of the result.

@@ -1,0 +1,84 @@
+Perform a comprehensive site-wide UX/UI audit of this application. I want a 
+professional-grade review, not a checklist. Work through every page, component, 
+and user flow systematically.
+
+## Scope
+Audit the following across every page and state (including empty, loading, 
+error, and success states):
+
+1. **Visual Design & Consistency**
+   - Typography hierarchy, font sizes, line heights, weights
+   - Color usage, contrast ratios (WCAG AA minimum), brand consistency
+   - Spacing, padding, alignment, grid adherence
+   - Component consistency (buttons, inputs, cards, modals behaving the same everywhere)
+   - Icon usage and consistency
+   - Visual hierarchy — is the most important action always the most prominent?
+
+2. **Layout & Responsiveness**
+   - Test at 320px, 375px, 768px, 1024px, 1440px, and 1920px widths
+   - Identify overflow, broken layouts, awkward breakpoints
+   - Touch target sizes on mobile (minimum 44x44px)
+   - Horizontal scroll issues
+   - Content reflow problems
+
+3. **Interaction & Micro-UX**
+   - Hover, focus, active, and disabled states on every interactive element
+   - Loading states and skeleton screens
+   - Transitions and animations — purposeful or distracting?
+   - Form validation (inline vs. on-submit, error clarity, success feedback)
+   - Click/tap feedback
+   - Keyboard navigation and focus order
+   - Tab traps in modals
+
+4. **Information Architecture & Navigation**
+   - Menu clarity and labeling
+   - Breadcrumbs and wayfinding
+   - Back button behavior
+   - Search discoverability and effectiveness
+   - Dead ends or orphan pages
+
+5. **Copy & Content**
+   - Tone consistency
+   - Button/CTA clarity (action verbs, specific vs. generic)
+   - Error messages — helpful or cryptic?
+   - Empty state copy
+   - Microcopy in forms (placeholders, help text, labels)
+
+6. **Accessibility (a11y)**
+   - Semantic HTML
+   - ARIA labels where needed
+   - Color contrast (flag every failure with ratio)
+   - Keyboard-only navigation
+   - Screen reader considerations
+   - Focus indicators visible and clear
+
+7. **Performance-Adjacent UX**
+   - Perceived performance (loading indicators, optimistic UI)
+   - Image sizing and lazy loading
+   - Layout shift (CLS) issues
+
+8. **Critical User Flows**
+   - Walk through the primary user journeys end-to-end
+   - Identify friction points, unnecessary steps, confusing decisions
+   - Note where I'd expect confirmation, undo, or recovery options
+
+## Output Format
+
+For each issue found, provide:
+- **Location**: exact page/component/file path
+- **Issue**: what's wrong
+- **Severity**: Critical / High / Medium / Low
+- **User impact**: why this matters to the user
+- **Recommendation**: specific, implementable fix (not "improve contrast" but 
+  "change #888 on white to #595959 to hit 7:1 ratio")
+
+Group findings by page, then by severity. End with:
+- A **top 10 priority fix list** ranked by impact vs. effort
+- A **quick wins** section (things fixable in under 15 minutes each)
+- A **strategic recommendations** section for larger patterns you noticed
+
+Do not give me vague feedback like "consider improving the design." Every 
+observation must be specific, locatable, and actionable. If you can't point to 
+an exact element or file, don't include it.
+
+Be critical. I want to know what's actually wrong, not a list of what's working.

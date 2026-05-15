@@ -1,0 +1,124 @@
+# Excel Output — Round 6 Refinement
+
+**Component:** ExcelJS-generated spreadsheet output from Plan Analysis feature (Paragon OS)
+**Reference issue:** Group Term Life tab (and other Life tabs), eligibility class row showing compressed multi-class text
+**Context:** Compound eligibility class data is being collapsed into a single cell with pipe separators, producing unreadable text-heavy cells that don't render well at any column width.
+
+---
+
+## The Core Problem
+
+Some carrier benefit fields contain 1-to-many relationships that don't fit cleanly into a single cell. The most prominent example is the eligibility class definition for Life insurance, which can include multiple classes (executives, full-time employees, part-time employees) each with their own benefit amount, maximum, and guaranteed issue value.
+
+The current output crams all class definitions into one cell using pipe separators:
+> "All Active Full Time President: $500,000: (Max: $500,000, GI: $500,000) | All Active Full Time Employees, excluding President, Assistant Executive Director, Program Vice President: $35,000: (Max: $35,000, GI: $35,000)"
+
+This is unreadable at any column width and breaks the visual rhythm of the comparison spreadsheet.
+
+---
+
+## Recommended Fix — Restructure Multi-Class Data Into Class-Specific Row Blocks
+
+Rather than packing class data into single cells, restructure the spreadsheet to expose each eligibility class as its own row block. This is the structurally correct way to represent 1-to-many benefit data.
+
+### Before (current):
+```
+PLAN DESIGN
+Eligibility / Class    "All Active FT Pres: $500,000... | All Active FT Emp: $35,000..."
+Benefit Amount         "$500,000 / $35,000"
+Maximum                "$500,000 / $35,000"
+Guaranteed Issue       "$500,000 / $35,000"
+```
+
+### After (proposed):
+```
+PLAN DESIGN
+
+Class 1: Full Time President
+  Benefit Amount        $500,000      $500,000      $20,000       ...
+  Maximum               $500,000      $500,000      $20,000       ...
+  Guaranteed Issue      $500,000      $500,000      $20,000       ...
+
+Class 2: Full Time Employees (excl. above)
+  Benefit Amount        $35,000       $35,000       $20,000       ...
+  Maximum               $35,000       $35,000       $20,000       ...
+  Guaranteed Issue      $35,000       $35,000       $20,000       ...
+```
+
+### Implementation requirements:
+
+**Class identification and alignment:**
+- The AI extraction layer needs to consistently identify eligibility classes across carrier proposals and align them into comparable groupings
+- When carriers have different class structures (e.g., Carrier A has "Executives" and "All Other Employees," while Carrier B has "Officers," "Managers," and "Staff"), align them to the broadest common structure with footnotes for differences
+- For classes that exist in some carriers but not others, show "—" in the missing carrier's column
+- Class labels should be standardized to a normalized form (e.g., "Class 1: Executives" or "Class 1: Full Time President") rather than reproducing each carrier's verbose original wording
+
+**Row formatting:**
+- Each class block gets a sub-header row with the class name in bold, slightly indented from column A's left edge
+- Benefit-specific rows (Benefit Amount, Maximum, Guaranteed Issue) sit indented below the class header
+- Visual indentation can be achieved through a small left padding adjustment or a leading bullet/dash character
+- Maintain existing zebra striping pattern across all class block rows
+
+**Class header row treatment:**
+- Class header rows ("Class 1: Full Time President") get slightly distinctive treatment to separate them from data rows but should NOT use the dark navy section header treatment (which is reserved for top-level sections like PLAN DESIGN)
+- Suggested treatment: light gray background (~8% opacity), bold text, full-width band, left-aligned with slight padding
+- Row height matches normal data rows (~24px)
+
+---
+
+## Alternative Fast Fix — Multi-Line Cell With Wrapping
+
+If the multi-row class breakdown is too heavy a lift for this sprint, the alternative is to keep the single-row eligibility cell but format it as multi-line with proper text wrapping.
+
+### Implementation:
+- Convert pipe-separated strings into newline-separated formatted blocks
+- Enable cell text wrapping: `alignment: { wrapText: true, vertical: 'top' }`
+- Allow row height to auto-grow to accommodate content
+- Format each class within the cell as:
+  ```
+  Class 1: Full Time President
+     Benefit: $500,000
+     Max: $500,000 | GI: $500,000
+
+  Class 2: Full Time Employees (excl. above)
+     Benefit: $35,000
+     Max: $35,000 | GI: $35,000
+  ```
+
+### Tradeoffs:
+- **Pros:** Faster to implement, doesn't require restructuring the AI extraction output, keeps the comparison "one row per metric" mental model
+- **Cons:** Row heights become uneven across the spreadsheet — eligibility rows balloon while other rows stay normal. Looks visually inconsistent. Users still need to read text-heavy cells rather than scan numeric data.
+
+---
+
+## Recommended Path
+
+**Use the multi-row class breakdown (recommended fix)** as the long-term structural answer. It's how a benefits analyst would naturally lay this data out, it scales to any number of classes, and it keeps the spreadsheet readable.
+
+If sprint capacity is constrained, ship the **multi-line cell wrapping (alternative fix)** as an interim improvement. Even with uneven row heights, it's significantly more readable than the current squished state. Then circle back to the structural restructuring in a follow-up sprint.
+
+---
+
+## Where This Pattern Applies
+
+The 1-to-many problem isn't limited to Life eligibility classes. Audit other coverage lines for similar structural issues:
+
+- **Voluntary Life:** Same eligibility class structure as Basic Life, plus additional rows for spouse/child coverage tiers
+- **AD&D:** Often follows the same class structure as Life
+- **Disability (STD/LTD):** Multiple classes are common, with class-specific elimination periods and benefit durations
+- **Medical:** Multi-tier rate structures (employee only, employee + spouse, etc.) are already handled correctly via separate rows — keep that pattern
+- **Dental/Vision:** Generally single-class so the existing structure is fine
+
+The same restructuring approach (one row block per class) should apply consistently across coverage types where multi-class data exists.
+
+---
+
+## Open Question for the Agent
+
+Does the AI extraction layer currently produce structured class data (e.g., `[{class: "FT Pres", benefit: 500000, max: 500000, gi: 500000}, {class: "FT Emp", benefit: 35000, max: 35000, gi: 35000}]`) that's then being collapsed into the single-cell pipe-separated string at export time? Or does the extraction itself produce the collapsed string?
+
+If the extraction produces structured data, the fix is purely in the export layer — restructure how that structured data is rendered into rows.
+
+If the extraction produces the collapsed string, the extraction layer needs to be updated first to return structured class arrays, then the export layer needs to be updated to render them as row blocks. This is a larger change but produces a more durable foundation for any future per-class data needs.
+
+The agent should investigate the data flow and report back which scenario applies before committing to an implementation approach.

@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paragon — Broker Operating Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: inherit; }
+a { text-decoration: none; color: inherit; }
+
+/* ─── TOKENS ─────────────────────────────────────────────────────────────── */
+:root {
+  /* Surfaces */
+  --bg:        #F6F7F9;
+  --surface:   #FFFFFF;
+  --surface-2: #F2F3F6;
+
+  /* Borders */
+  --border:    #E4E6EB;
+  --border-2:  #ECEEF2;
+
+  /* Text */
+  --ink:       #111318;
+  --ink-2:     #2E3340;
+  --ink-3:     #5A6072;
+  --muted:     #8C93A4;
+  --placeholder: #BCC0CC;
+
+  /* Accent — teal */
+  --teal:      #0B8F7A;
+  --teal-lt:   #EBF7F5;
+  --teal-dk:   #076657;
+
+  /* Status */
+  --red:       #C93A2E;
+  --red-lt:    #FDF3F2;
+  --red-bd:    #F5C8C4;
+  --amber:     #B86C1A;
+  --amber-lt:  #FDF6EC;
+  --green:     #1A7A4A;
+  --green-lt:  #EDF7F2;
+  --blue:      #1A56C4;
+  --blue-lt:   #EDF2FD;
+
+  /* Sidebar */
+  --side-bg:   #0E1117;
+  --side-text: #9AA3B4;
+  --side-act:  #FFFFFF;
+  --side-hl:   rgba(255,255,255,.07);
+  --side-bd:   rgba(255,255,255,.08);
+
+  /* Geometry */
+  --r:   6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+
+  /* Sidebar width */
+  --sw: 220px;
+}
+
+/* ─── BASE ───────────────────────────────────────────────────────────────── */
+body {
+  font-family: 'Satoshi', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 13.5px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── SHELL ──────────────────────────────────────────────────────────────── */
+.shell { display: flex; min-height: 100vh; }
+
+/* ─── SIDEBAR ────────────────────────────────────────────────────────────── */
+.sidebar {
+  width: var(--sw);
+  background: var(--side-bg);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 200;
+  border-right: 1px solid var(--side-bd);
+}
+
+.sidebar-head {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--side-bd);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+}
+.sidebar-logo {
+  height: 22px;
+  width: auto;
+  filter: brightness(0) invert(1);
+  opacity: .9;
+}
+.sidebar-logo-fallback {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -.3px;
+  display: none;
+}
+
+.sidebar-section {
+  padding: 20px 12px 4px;
+}
+.sidebar-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.25);
+  padding: 0 6px;
+  margin-bottom: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--side-text);
+  cursor: pointer;
+  transition: background .1s, color .1s;
+  margin-bottom: 1px;
+  user-select: none;
+}
+.nav-item:hover { background: var(--side-hl); color: rgba(255,255,255,.8); }
+.nav-item.active { background: var(--side-hl); color: var(--side-act); }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-icon { opacity: .45; flex-shrink: 0; transition: opacity .1s; }
+.nav-item:hover .nav-icon { opacity: .7; }
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255,255,255,.3);
+  background: rgba(255,255,255,.07);
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 14px 12px;
+  border-top: 1px solid var(--side-bd);
+}
+.sidebar-footer .nav-item { margin-bottom: 0; }
+
+/* ─── MAIN AREA ──────────────────────────────────────────────────────────── */
+.main {
+  margin-left: var(--sw);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ─── TOPBAR ─────────────────────────────────────────────────────────────── */
+.topbar {
+  height: 54px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.topbar-bc-item { color: var(--muted); font-weight: 400; }
+.topbar-bc-sep { color: var(--border); }
+.topbar-bc-current { color: var(--ink-2); font-weight: 600; }
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar-group-badge {
+  font-size: 12px;
+  color: var(--ink-3);
+  padding: 4px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  display: none;
+}
+.topbar-group-badge.visible { display: block; }
+
+/* ─── WORKSPACE ──────────────────────────────────────────────────────────── */
+.workspace {
+  flex: 1;
+  padding: 36px 36px 80px;
+  max-width: 960px;
+  width: 100%;
+}
+
+/* ─── MODULE VISIBILITY ──────────────────────────────────────────────────── */
+.module { display: none; }
+.module.active { display: block; }
+
+/* ─── PAGE TITLE ─────────────────────────────────────────────────────────── */
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.4px;
+  margin-bottom: 4px;
+}
+.page-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+
+/* ─── DIVIDER ────────────────────────────────────────────────────────────── */
+hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+/* ─── BUTTONS ────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--r-md);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .12s;
+  border: 1px solid transparent;
+  line-height: 1;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+.btn-primary:hover { background: var(--teal-dk); border-color: var(--teal-dk); }
+.btn-primary:disabled { background: var(--border); color: var(--muted); border-color: var(--border); cursor: not-allowed; }
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink-2);
+  border-color: var(--border);
+}
+.btn-secondary:hover { background: var(--surface-2); }
+.btn-ghost { color: var(--ink-3); }
+.btn-ghost:hover { color: var(--ink); background: var(--surface-2); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ─── UPLOAD CARDS ───────────────────────────────────────────────────────── */
+.upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.upload-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  cursor: pointer;
+  transition: border-color .12s, box-shadow .12s;
+  position: relative;
+  min-height: 110px;
+}
+.upload-card:hover {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(11,143,122,.08);
+}
+.upload-card.loaded {
+  border-color: var(--teal);
+  background: var(--teal-lt);
+}
+.upload-card input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.uc-step {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.uc-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.uc-formats {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.uc-loaded {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--teal);
+  margin-top: 8px;
+  display: none;
+}
+.upload-card.loaded .uc-loaded { display: block; }
+.uc-hint {
+  font-size: 11px;
+  color: var(--placeholder);
+  margin-top: 10px;
+}
+.upload-card.loaded .uc-hint { display: none; }
+
+/* ─── FIELDS ─────────────────────────────────────────────────────────────── */
+.fields-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.field input, .field select {
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  transition: border-color .12s;
+  width: 100%;
+}
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(11,143,122,.08);
+}
+.field input::placeholder { color: var(--placeholder); }
+
+/* ─── ACTION ROW ─────────────────────────────────────────────────────────── */
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.action-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ─── ERROR BOX ──────────────────────────────────────────────────────────── */
+.err-box {
+  display: none;
+  margin-top: 14px;
+  padding: 11px 14px;
+  background: var(--red-lt);
+  border: 1px solid var(--red-bd);
+  border-radius: var(--r);
+  font-size: 13px;
+  color: var(--red);
+  font-weight: 500;
+}
+
+/* ─── LOADING ────────────────────────────────────────────────────────────── */
+.loading-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80px 0 60px;
+}
+.spinner {
+  width: 26px; height: 26px;
+  border: 2.5px solid var(--border);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin-bottom: 20px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 5px; letter-spacing: -.2px; }
+.loading-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+.prog-bar { width: 220px; height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 28px; }
+.prog-fill { height: 100%; background: var(--teal); transition: width .35s ease; width: 0%; }
+.step-list { display: flex; flex-direction: column; gap: 7px; width: 260px; }
+.step-item { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--placeholder); }
+.step-item.done { color: var(--green); }
+.step-item.active { color: var(--ink); font-weight: 500; }
+.step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+.step-item.done .step-dot { background: var(--green); }
+.step-item.active .step-dot { background: var(--teal); }
+
+/* ─── KPI ROW ────────────────────────────────────────────────────────────── */
+.kpi-row {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface);
+  margin-bottom: 24px;
+}
+.kpi-cell { flex: 1; padding: 16px 20px; border-right: 1px solid var(--border); }
+.kpi-cell:last-child { border-right: none; }
+.kpi-num { font-size: 22px; font-weight: 700; letter-spacing: -.5px; line-height: 1; margin-bottom: 4px; color: var(--ink); }
+.kpi-num.alert { color: var(--red); }
+.kpi-num.good  { color: var(--green); }
+.kpi-num.teal  { color: var(--teal); }
+.kpi-lbl { font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+
+/* ─── SUMMARY LINE ───────────────────────────────────────────────────────── */
+.summary-line {
+  padding: 11px 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.summary-line.clean { color: var(--green); }
+.summary-line.flagged { color: var(--red); }
+
+/* ─── FILTER ROW ─────────────────────────────────────────────────────────── */
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.filter-pills { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.fpill {
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--muted);
+  transition: all .1s;
+  font-family: inherit;
+}
+.fpill.active { border-color: var(--teal); background: var(--teal-lt); color: var(--teal); }
+.fpill-count { font-size: 11px; color: var(--muted); }
+
+/* ─── FINDINGS TABLE ─────────────────────────────────────────────────────── */
+.table-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+.ftable { width: 100%; border-collapse: collapse; }
+.ftable thead th {
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .04em;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  white-space: nowrap;
+}
+.ftable tbody tr {
+  border-bottom: 1px solid var(--border-2);
+  transition: background .08s;
+}
+.ftable tbody tr:hover { background: var(--bg); }
+.ftable tbody tr:last-child { border-bottom: none; }
+.ftable td { padding: 11px 14px; font-size: 13px; vertical-align: top; }
+.td-member { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.td-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.td-desc { color: var(--ink-2); line-height: 1.4; }
+.td-amt { font-weight: 600; text-align: right; white-space: nowrap; color: var(--red); font-variant-numeric: tabular-nums; }
+
+/* Status dot */
+.sdot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.sdot.critical { background: var(--red); }
+.sdot.warning  { background: var(--amber); }
+.sdot.info     { background: var(--blue); }
+
+/* Type tag */
+.ttag {
+  font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ink-3); background: var(--surface-2); border: 1px solid var(--border);
+  padding: 2px 6px; border-radius: 4px; white-space: nowrap; display: inline-block;
+}
+
+/* ─── BACK LINK ──────────────────────────────────────────────────────────── */
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--muted); cursor: pointer;
+  padding: 0; border: none; background: none;
+  font-family: inherit; margin-bottom: 24px;
+  transition: color .1s;
+}
+.back-link:hover { color: var(--ink); }
+
+/* ─── EXPORT ─────────────────────────────────────────────────────────────── */
+.export-row {
+  display: flex;
+  gap: 10px;
+  padding: 20px 0 0;
+}
+.export-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: border-color .12s;
+  min-width: 160px;
+}
+.export-card:hover { border-color: var(--teal); }
+.export-card.primary { border-color: var(--teal); background: var(--teal); }
+.export-card.primary .ec-title { color: #fff; }
+.export-card.primary .ec-sub { color: rgba(255,255,255,.65); }
+.export-card.primary:hover { background: var(--teal-dk); border-color: var(--teal-dk); }
+.ec-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.ec-sub { font-size: 11.5px; color: var(--muted); }
+
+/* ─── CLEAN MEMBERS ──────────────────────────────────────────────────────── */
+.clean-section { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 20px; }
+.clean-title { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 12px; }
+
+/* ─── ERROR STATE ────────────────────────────────────────────────────────── */
+.error-view { padding: 80px 0; text-align: center; }
+.error-view h3 { font-size: 15px; font-weight: 700; color: var(--red); margin-bottom: 8px; }
+.error-view p { font-size: 13px; color: var(--muted); margin-bottom: 24px; max-width: 400px; margin-left: auto; margin-right: auto; }
+
+/* ─── PLACEHOLDER MODULES ────────────────────────────────────────────────── */
+.placeholder-view {
+  padding: 80px 0;
+  text-align: center;
+}
+.placeholder-icon {
+  width: 48px; height: 48px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  color: var(--muted);
+}
+.placeholder-title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; letter-spacing: -.2px; }
+.placeholder-sub { font-size: 13px; color: var(--muted); max-width: 340px; margin: 0 auto 24px; line-height: 1.6; }
+.placeholder-badge {
+  display: inline-block;
+  font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); background: var(--surface-2); border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 20px;
+}
+
+/* ─── DASHBOARD ──────────────────────────────────────────────────────────── */
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+}
+.dash-card-label { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.dash-card-value { font-size: 28px; font-weight: 700; color: var(--ink); letter-spacing: -.5px; margin-bottom: 4px; }
+.dash-card-delta { font-size: 12px; color: var(--green); }
+.dash-card-delta.neg { color: var(--red); }
+.dash-section-title {
+  font-size: 13px; font-weight: 700; color: var(--ink);
+  margin-bottom: 12px; letter-spacing: -.1px;
+}
+.dash-recent {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden; margin-bottom: 28px;
+}
+.dash-recent-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 16px; border-bottom: 1px solid var(--border-2);
+  font-size: 13px; cursor: pointer; transition: background .08s;
+}
+.dash-recent-row:hover { background: var(--bg); }
+.dash-recent-row:last-child { border-bottom: none; }
+.drr-name { font-weight: 600; color: var(--ink); flex: 1; }
+.drr-meta { font-size: 11.5px; color: var(--muted); }
+.drr-badge {
+  font-size: 10.5px; font-weight: 600; padding: 2px 8px;
+  border-radius: 20px;
+}
+.drr-badge.clean { background: var(--green-lt); color: var(--green); }
+.drr-badge.flags { background: var(--red-lt); color: var(--red); }
+
+/* ─── AUDIT STATES ───────────────────────────────────────────────────────── */
+.audit-state { display: none; }
+.audit-state.active { display: block; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────────────────── */
+@media(max-width:768px) {
+  .sidebar { transform: translateX(-100%); }
+  .main { margin-left: 0; }
+  .upload-grid, .fields-row, .dash-grid { grid-template-columns: 1fr; }
+  .workspace { padding: 24px 20px 60px; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ══════════════════ SIDEBAR ══════════════════ -->
+  <nav class="sidebar">
+    <div class="sidebar-head">
+      <img class="sidebar-logo"
+           src="https://paragonpartners.cc/wp-content/uploads/2024/09/Paragon_Logo_Black.svg"
+           alt="Paragon"
+           onerror="this.style.display='none';document.querySelector('.sidebar-logo-fallback').style.display='block'">
+      <span class="sidebar-logo-fallback">Paragon</span>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Platform</div>
+      <div class="nav-item active" onclick="switchModule('dashboard', this)" data-module="dashboard">
+        <svg class="nav-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="1" width="5.5" height="5.5" rx="1"/><rect x="8.5" y="1" width="5.5" height="5.5" rx="1"/>
+          <rect x="1" y="8.5" width="5.5" height="5.5" rx="1"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1"/>
+        </svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="switchModule('salesanalysis', this)" data-module="salesanalysis">
+        <svg class="nav-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1,11 5,7 8,9 14,3"/><polyline points="9,3 14,3 14,8"/>
+        </svg>
+        Sales Analysis
+      </div>
+      <div class="nav-item" onclick="switchModule('audit', this)" data-module="audit">
+        <svg class="nav-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 1H4a2 2 0 00-2 2v9a2 2 0 002 2h7a2 2 0 002-2V6z"/><polyline points="9,1 9,6 13,6"/>
+          <line x1="5" y1="9" x2="10" y2="9"/><line x1="5" y1="11" x2="8" y2="11"/>
+        </svg>
+        Membership Audit
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Coming Soon</div>
+      <div class="nav-item" onclick="switchModule('commissions', this)" data-module="commissions">
+        <svg class="nav-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="7.5" cy="7.5" r="6.5"/><path d="M7.5 4v1.5M7.5 9.5V11M5.5 6a2 2 0 014 0c0 1.5-2 2-2 3.5"/>
+        </svg>
+        Commissions
+        <span class="nav-badge">Soon</span>
+      </div>
+      <div class="nav-item" onclick="switchModule('service', this)" data-module="service">
+        <svg class="nav-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7.5 1a6.5 6.5 0 100 13A6.5 6.5 0 007.5 1z"/><path d="M7.5 5v4l2.5 1.5"/>
+        </svg>
+        Service
+        <span class="nav-badge">Soon</span>
+      </div>
+      <div class="nav-item" onclick="switchModule('aiagents', this)" data-module="aiagents">
+        <svg class="nav-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="11" height="8" rx="2"/>
+          <path d="M5 4V3a2 2 0 014 0v1"/><circle cx="5.5" cy="8" r=".8" fill="currentColor"/><circle cx="9.5" cy="8" r=".8" fill="currentColor"/>
+        </svg>
+        AI Agents
+        <span class="nav-badge">Soon</span>
+      </div>
+      <div class="nav-item" onclick="switchModule('resources', this)" data-module="resources">
+        <svg class="nav-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h11M2 7h11M2 11h6"/>
+        </svg>
+        Resource Center
+        <span class="nav-badge">Soon</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="nav-item">
+        <svg class="nav-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="7.5" cy="7.5" r="6.5"/><path d="M7.5 6v.5a1 1 0 001 1v0M7.5 11v.5"/>
+        </svg>
+        Help
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════ MAIN ══════════════════ -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-breadcrumb" id="topbarBreadcrumb">
+        <span class="topbar-bc-item">Paragon</span>
+        <span class="topbar-bc-sep">›</span>
+        <span class="topbar-bc-current" id="topbarModule">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-group-badge" id="topbarGroupBadge"></div>
+      </div>
+    </div>
+
+    <div class="workspace">
+
+      <!-- ══ MODULE: DASHBOARD ══ -->
+      <div class="module active" id="mod-dashboard">
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Overview of recent activity across the platform.</div>
+
+        <div class="dash-grid">
+          <div class="dash-card">
+            <div class="dash-card-label">Audits this month</div>
+            <div class="dash-card-value">14</div>
+            <div class="dash-card-delta">↑ 3 vs last month</div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-label">Overbilling recovered</div>
+            <div class="dash-card-value">$41,200</div>
+            <div class="dash-card-delta">↑ $8,400 vs last month</div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-label">Active broker groups</div>
+            <div class="dash-card-value">38</div>
+            <div class="dash-card-delta">↑ 4 new this month</div>
+          </div>
+        </div>
+
+        <div class="dash-section-title">Recent Audits</div>
+        <div class="dash-recent">
+          <div class="dash-recent-row" onclick="switchModule('audit', document.querySelector('[data-module=audit]'))">
+            <div>
+              <div class="drr-name">Jones Soda Co.</div>
+              <div class="drr-meta">UnitedHealthcare · April 2026</div>
+            </div>
+            <div class="drr-meta">Tim Kussie</div>
+            <div class="drr-meta">Apr 1, 2026</div>
+            <span class="drr-badge flags">13 flags · $18,240/mo</span>
+          </div>
+          <div class="dash-recent-row">
+            <div>
+              <div class="drr-name">Cascadia Wellness Group</div>
+              <div class="drr-meta">Principal Financial · March 2026</div>
+            </div>
+            <div class="drr-meta">Jaimie White</div>
+            <div class="drr-meta">Mar 24, 2026</div>
+            <span class="drr-badge clean">Clean</span>
+          </div>
+          <div class="dash-recent-row">
+            <div>
+              <div class="drr-name">Pacific NW Dental Partners</div>
+              <div class="drr-meta">UnitedHealthcare · March 2026</div>
+            </div>
+            <div class="drr-meta">Tim Kussie</div>
+            <div class="drr-meta">Mar 18, 2026</div>
+            <span class="drr-badge flags">4 flags · $3,120/mo</span>
+          </div>
+          <div class="dash-recent-row">
+            <div>
+              <div class="drr-name">Evergreen Logistics LLC</div>
+              <div class="drr-meta">Anthem BCBS · February 2026</div>
+            </div>
+            <div class="drr-meta">Patrick Hart</div>
+            <div class="drr-meta">Feb 28, 2026</div>
+            <span class="drr-badge clean">Clean</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="switchModule('audit', document.querySelector('[data-module=audit]'))">
+            New Membership Audit
+          </button>
+          <button class="btn btn-secondary" onclick="switchModule('salesanalysis', document.querySelector('[data-module=salesanalysis]'))">
+            New Sales Analysis
+          </button>
+        </div>
+      </div>
+
+      <!-- ══ MODULE: SALES ANALYSIS ══ -->
+      <div class="module" id="mod-salesanalysis">
+        <div class="page-title">Sales Analysis</div>
+        <div class="page-sub">Upload renewals and new market quotes to generate side-by-side plan comparisons.</div>
+
+        <!-- Workflow steps -->
+        <div style="display:flex;gap:0;margin-bottom:28px;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;background:var(--surface);">
+          <div style="flex:1;padding:12px 16px;border-right:1px solid var(--border);background:var(--teal-lt);">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:2px;">Step 1</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--ink);">Group Setup</div>
+          </div>
+          <div style="flex:1;padding:12px 16px;border-right:1px solid var(--border);">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;">Step 2</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--muted);">Census & Enrollment</div>
+          </div>
+          <div style="flex:1;padding:12px 16px;border-right:1px solid var(--border);">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;">Step 3</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--muted);">Uploads</div>
+          </div>
+          <div style="flex:1;padding:12px 16px;border-right:1px solid var(--border);">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;">Step 4</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--muted);">Plan Mapping</div>
+          </div>
+          <div style="flex:1;padding:12px 16px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;">Step 5</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--muted);">Export</div>
+          </div>
+        </div>
+
+        <div class="fields-row" style="grid-template-columns:1fr 1fr;">
+          <div class="field">
+            <label>Group name</label>
+            <input type="text" placeholder="e.g. Cascadia Wellness Group">
+          </div>
+          <div class="field">
+            <label>Sales consultant</label>
+            <select>
+              <option value="">Assign consultant...</option>
+              <option>Tim Kussie</option>
+              <option>Jaimie White</option>
+              <option>Patrick Hart</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fields-row" style="grid-template-columns:1fr 1fr;">
+          <div class="field">
+            <label>Effective date</label>
+            <input type="text" placeholder="MM/DD/YYYY">
+          </div>
+          <div class="field">
+            <label>Lines of coverage</label>
+            <select>
+              <option>Medical + Ancillary</option>
+              <option>Medical only</option>
+              <option>Ancillary only</option>
+            </select>
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="upload-grid" style="grid-template-columns:1fr 1fr 1fr;">
+          <div class="upload-card">
+            <input type="file" accept=".xlsx,.xls,.pdf,.csv">
+            <div class="uc-step">Upload A</div>
+            <div class="uc-title">Current Renewal</div>
+            <div class="uc-formats">Carrier renewal · PDF, Excel</div>
+            <div class="uc-hint">Click to browse</div>
+          </div>
+          <div class="upload-card">
+            <input type="file" accept=".xlsx,.xls,.pdf,.csv">
+            <div class="uc-step">Upload B</div>
+            <div class="uc-title">New Market Quotes</div>
+            <div class="uc-formats">Competing quotes · PDF, Excel</div>
+            <div class="uc-hint">Click to browse</div>
+          </div>
+          <div class="upload-card">
+            <input type="file" accept=".xlsx,.xls,.csv">
+            <div class="uc-step">Upload C</div>
+            <div class="uc-title">Census / Enrollment</div>
+            <div class="uc-formats">Member census · Excel, CSV</div>
+            <div class="uc-hint">Click to browse</div>
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Tier matrix -->
+        <div style="margin-bottom:20px;">
+          <div class="dash-section-title" style="margin-bottom:12px;">Enrollment Tiers</div>
+          <div style="border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;background:var(--surface);">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="background:var(--bg);">
+                  <th style="padding:9px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;border-bottom:1px solid var(--border);">Tier</th>
+                  <th style="padding:9px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;border-bottom:1px solid var(--border);">Label</th>
+                  <th style="padding:9px 14px;text-align:center;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;border-bottom:1px solid var(--border);">Lives</th>
+                  <th style="padding:9px 14px;text-align:center;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;border-bottom:1px solid var(--border);">Current Rate</th>
+                  <th style="padding:9px 14px;text-align:center;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;border-bottom:1px solid var(--border);">Renewal Rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid var(--border-2);">
+                  <td style="padding:10px 14px;font-size:12.5px;font-weight:700;color:var(--ink);">EE</td>
+                  <td style="padding:10px 14px;font-size:12.5px;color:var(--ink-2);">Employee Only</td>
+                  <td style="padding:10px 14px;text-align:center;"><input type="number" style="width:60px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;text-align:center;" value="8"></td>
+                  <td style="padding:10px 14px;text-align:center;font-size:13px;color:var(--ink-2);">$748.76</td>
+                  <td style="padding:10px 14px;text-align:center;"><input type="text" style="width:80px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;text-align:center;" placeholder="$0.00"></td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-2);">
+                  <td style="padding:10px 14px;font-size:12.5px;font-weight:700;color:var(--ink);">ESP</td>
+                  <td style="padding:10px 14px;font-size:12.5px;color:var(--ink-2);">Employee + Spouse</td>
+                  <td style="padding:10px 14px;text-align:center;"><input type="number" style="width:60px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;text-align:center;" value="5"></td>
+                  <td style="padding:10px 14px;text-align:center;font-size:13px;color:var(--ink-2);">$1,644.14</td>
+                  <td style="padding:10px 14px;text-align:center;"><input type="text" style="width:80px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;text-align:center;" placeholder="$0.00"></td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-2);">
+                  <td style="padding:10px 14px;font-size:12.5px;font-weight:700;color:var(--ink);">ECH</td>
+                  <td style="padding:10px 14px;font-size:12.5px;color:var(--ink-2);">Employee + Child(ren)</td>
+                  <td style="padding:10px 14px;text-align:center;"><input type="number" style="width:60px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;text-align:center;" value="3"></td>
+                  <td style="padding:10px 14px;text-align:center;font-size:13px;color:var(--ink-2);">$1,506.37</td>
+                  <td style="padding:10px 14px;text-align:center;"><input type="text" style="width:80px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;text-align:center;" placeholder="$0.00"></td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 14px;font-size:12.5px;font-weight:700;color:var(--ink);">FAM</td>
+                  <td style="padding:10px 14px;font-size:12.5px;color:var(--ink-2);">Employee + Family</td>
+                  <td style="padding:10px 14px;text-align:center;"><input type="number" style="width:60px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;text-align:center;" value="4"></td>
+                  <td style="padding:10px 14px;text-align:center;font-size:13px;color:var(--ink-2);">$2,054.72</td>
+                  <td style="padding:10px 14px;text-align:center;"><input type="text" style="width:80px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;text-align:center;" placeholder="$0.00"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary">Generate Comparison</button>
+          <button class="btn btn-secondary">Save Draft</button>
+        </div>
+      </div>
+
+      <!-- ══ MODULE: MEMBERSHIP AUDIT ══ -->
+      <div class="module" id="mod-audit">
+
+        <!-- UPLOAD STATE -->
+        <div class="audit-state active" id="auditUpload">
+          <div class="page-title">Membership Audit</div>
+          <div class="page-sub">Upload a carrier file and your enrollment source to begin the audit.</div>
+
+          <div class="upload-grid">
+            <div class="upload-card" id="invBox">
+              <input type="file" id="invFile" accept=".pdf,.xlsx,.xlsm,.xls,.csv">
+              <div class="uc-step">Step 1</div>
+              <div class="uc-title">Carrier file</div>
+              <div class="uc-formats">Invoice, billing statement, or active roster<br>PDF · Excel · CSV</div>
+              <div class="uc-loaded" id="invName"></div>
+              <div class="uc-hint">Click to browse or drag &amp; drop</div>
+            </div>
+            <div class="upload-card" id="rosBox">
+              <input type="file" id="rosFile" accept=".xlsx,.xlsm,.xls,.csv">
+              <div class="uc-step">Step 2</div>
+              <div class="uc-title">Enrollment source</div>
+              <div class="uc-formats">Renewal log, EN export, or ben-admin census<br>Excel · CSV</div>
+              <div class="uc-loaded" id="rosName"></div>
+              <div class="uc-hint">Click to browse or drag &amp; drop</div>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="fields-row">
+            <div class="field">
+              <label>Company</label>
+              <input type="text" id="fGroup" placeholder="Auto-detected">
+            </div>
+            <div class="field">
+              <label>Invoice period</label>
+              <input type="text" id="fPeriod" placeholder="Auto-detected">
+            </div>
+            <div class="field">
+              <label>Audited by</label>
+              <input type="text" id="fAuditor" placeholder="Your name or agency">
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="runBtn" onclick="runAudit()" disabled>Run Audit</button>
+            <span class="action-hint" id="uploadHint">Upload both files to continue</span>
+          </div>
+          <div class="err-box" id="errBox"></div>
+        </div>
+
+        <!-- LOADING STATE -->
+        <div class="audit-state" id="auditLoading">
+          <div class="loading-view">
+            <div class="spinner"></div>
+            <div class="loading-title" id="loadingTitle">Reading files...</div>
+            <div class="loading-sub">Usually under 60 seconds</div>
+            <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+            <div class="step-list">
+              <div class="step-item" id="st1"><div class="step-dot"></div>Reading carrier file</div>
+              <div class="step-item" id="st2"><div class="step-dot"></div>Reading enrollment source</div>
+              <div class="step-item" id="st3"><div class="step-dot"></div>Normalizing member records</div>
+              <div class="step-item" id="st4"><div class="step-dot"></div>Cross-referencing with AI</div>
+              <div class="step-item" id="st5"><div class="step-dot"></div>Running audit rules</div>
+              <div class="step-item" id="st6"><div class="step-dot"></div>Building report</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FINDINGS STATE -->
+        <div class="audit-state" id="auditFindings">
+          <button class="back-link" onclick="resetAudit()">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L3 6l5 4"/></svg>
+            New audit
+          </button>
+
+          <div style="margin-bottom:24px;">
+            <div class="page-title" id="findingsTitle">Audit Complete</div>
+            <div style="font-size:13px;color:var(--muted);" id="findingsMeta"></div>
+          </div>
+
+          <div class="kpi-row" id="summaryTiles"></div>
+          <div id="sumBanner"></div>
+
+          <div class="filter-row">
+            <div class="filter-pills">
+              <span class="fpill-count" id="findingsCount"></span>
+              <span id="filterPills"></span>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" onclick="showAuditState('auditExport')">Export ↓</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="ftable">
+              <thead>
+                <tr>
+                  <th style="width:10px;"></th>
+                  <th style="width:120px;">Type</th>
+                  <th>Member</th>
+                  <th>Description</th>
+                  <th style="text-align:right;width:90px;">Impact</th>
+                </tr>
+              </thead>
+              <tbody id="findingsBody"></tbody>
+            </table>
+          </div>
+
+          <div id="cleanSection"></div>
+        </div>
+
+        <!-- EXPORT STATE -->
+        <div class="audit-state" id="auditExport">
+          <button class="back-link" onclick="showAuditState('auditFindings')">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L3 6l5 4"/></svg>
+            Back to findings
+          </button>
+          <div class="page-title">Export Report</div>
+          <div class="page-sub">Download the full audit in your preferred format.</div>
+          <div class="export-row">
+            <button class="export-card primary" onclick="downloadPDF()">
+              <span class="ec-title">PDF Report</span>
+              <span class="ec-sub">Branded · client-ready</span>
+            </button>
+            <button class="export-card" onclick="downloadExcel()">
+              <span class="ec-title">Excel Export</span>
+              <span class="ec-sub">All findings · structured</span>
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /mod-audit -->
+
+      <!-- ══ PLACEHOLDER MODULES ══ -->
+      <div class="module" id="mod-commissions">
+        <div class="placeholder-view">
+          <div class="placeholder-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="8.5"/><path d="M10 6v1.5M10 12.5V14M7.5 8a2.5 2.5 0 015 0c0 2-2.5 2.5-2.5 4.5"/>
+            </svg>
+          </div>
+          <div class="placeholder-title">Commissions</div>
+          <div class="placeholder-sub">Track broker commissions, statement imports, and payout reconciliation — all in one place.</div>
+          <span class="placeholder-badge">Coming Soon</span>
+        </div>
+      </div>
+
+      <div class="module" id="mod-service">
+        <div class="placeholder-view">
+          <div class="placeholder-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="8.5"/><path d="M10 6.5v4l2.5 1.5"/>
+            </svg>
+          </div>
+          <div class="placeholder-title">Service</div>
+          <div class="placeholder-sub">Manage group service requests, enrollment changes, and carrier communications in a unified workspace.</div>
+          <span class="placeholder-badge">Coming Soon</span>
+        </div>
+      </div>
+
+      <div class="module" id="mod-aiagents">
+        <div class="placeholder-view">
+          <div class="placeholder-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="14" height="10" rx="2"/>
+              <path d="M7 5V4a3 3 0 016 0v1"/><circle cx="7" cy="10" r="1" fill="currentColor"/><circle cx="13" cy="10" r="1" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="placeholder-title">AI Agents</div>
+          <div class="placeholder-sub">Automated workflows powered by AI — for document extraction, renewal summarization, and proactive alerts.</div>
+          <span class="placeholder-badge">Coming Soon</span>
+        </div>
+      </div>
+
+      <div class="module" id="mod-resources">
+        <div class="placeholder-view">
+          <div class="placeholder-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 4h14M3 9h14M3 14h8"/>
+            </svg>
+          </div>
+          <div class="placeholder-title">Resource Center</div>
+          <div class="placeholder-sub">Carrier guides, plan summaries, SBCs, and broker resources — organized and searchable in one place.</div>
+          <span class="placeholder-badge">Coming Soon</span>
+        </div>
+      </div>
+
+    </div><!-- /workspace -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+'use strict';
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+const MODULE_LABELS = {
+  dashboard: 'Dashboard',
+  salesanalysis: 'Sales Analysis',
+  audit: 'Membership Audit',
+  commissions: 'Commissions',
+  service: 'Service',
+  aiagents: 'AI Agents',
+  resources: 'Resource Center',
+};
+
+function switchModule(id, navEl) {
+  document.querySelectorAll('.module').forEach(function(m) { m.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+  const mod = document.getElementById('mod-' + id);
+  if (mod) mod.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('topbarModule').textContent = MODULE_LABELS[id] || id;
+  window.scrollTo(0, 0);
+}
+
+// ── AUDIT STATE MACHINE ───────────────────────────────────────────────────────
+function showAuditState(id) {
+  document.querySelectorAll('.audit-state').forEach(function(s) { s.classList.remove('active'); });
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function resetAudit() {
+  invData = null; rosData = null;
+  document.getElementById('invBox').classList.remove('loaded');
+  document.getElementById('rosBox').classList.remove('loaded');
+  document.getElementById('invName').style.display = 'none';
+  document.getElementById('rosName').style.display = 'none';
+  document.getElementById('invFile').value = '';
+  document.getElementById('rosFile').value = '';
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('uploadHint').style.display = '';
+  document.getElementById('errBox').style.display = 'none';
+  document.getElementById('topbarGroupBadge').textContent = '';
+  document.getElementById('topbarGroupBadge').classList.remove('visible');
+  showAuditState('auditUpload');
+}
+
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+// WARNING: Never hardcode credentials here. Use environment variables instead.
+const API_KEY       = process.env.ANTHROPIC_API_KEY       || '';
+const MODEL         = 'claude-sonnet-4-5';
+const AT_TOKEN      = process.env.AIRTABLE_API_TOKEN       || '';
+const AT_BASE       = process.env.AIRTABLE_BASE_ID         || '';
+
+// ── BROKER BRANDING ───────────────────────────────────────────────────────────
+const BROKER_BRANDS = {
+  'ebi': { color: '#0D6E6E', name: 'Employee Benefits International' },
+  'employee benefits international': { color: '#0D6E6E', name: 'Employee Benefits International' },
+  'hub': { color: '#1B2D4F', name: 'HUB International' },
+  'hub international': { color: '#1B2D4F', name: 'HUB International' },
+  'marsh': { color: '#C8102E', name: 'Marsh McLennan Agency' },
+  'mma': { color: '#C8102E', name: 'Marsh McLennan Agency' },
+  'marsh mclennan': { color: '#C8102E', name: 'Marsh McLennan Agency' },
+  'patriot': { color: '#1B2B5E', name: 'Patriot Growth Insurance Services' },
+  'patriot growth': { color: '#1B2B5E', name: 'Patriot Growth Insurance Services' },
+};
+const DEFAULT_BRAND = { color: '#0B8F7A', name: null };
+
+function getBrokerBrand(text) {
+  if (!text) return DEFAULT_BRAND;
+  const lower = text.toLowerCase().trim();
+  for (const key in BROKER_BRANDS) {
+    if (lower.includes(key)) return BROKER_BRANDS[key];
+  }
+  return DEFAULT_BRAND;
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let invData = null, rosData = null, auditResult = null, activeFilter = 'all';
+
+// ── FILE HANDLING ─────────────────────────────────────────────────────────────
+function handleFile(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const data = e.target.result;
+    if (type === 'inv') {
+      invData = { name: file.name, data: data, ext: file.name.split('.').pop().toLowerCase() };
+      document.getElementById('invBox').classList.add('loaded');
+      const el = document.getElementById('invName');
+      el.textContent = '✓ ' + file.name;
+      el.style.display = 'block';
+    } else {
+      rosData = { name: file.name, data: data, ext: file.name.split('.').pop().toLowerCase() };
+      document.getElementById('rosBox').classList.add('loaded');
+      const el = document.getElementById('rosName');
+      el.textContent = '✓ ' + file.name;
+      el.style.display = 'block';
+    }
+    checkReady();
+  };
+  reader.onerror = function() { console.error('FileReader error for', file.name); };
+  if (file.name.toLowerCase().endsWith('.pdf')) {
+    reader.readAsDataURL(file);
+  } else {
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+function checkReady() {
+  const ready = !!(invData && rosData);
+  document.getElementById('runBtn').disabled = !ready;
+  document.getElementById('uploadHint').style.display = ready ? 'none' : '';
+}
+
+function sheetToText(buf, fname) {
+  try {
+    const wb = XLSX.read(buf, { type: 'array' });
+    let t = 'FILE: ' + fname + '\n\n';
+    wb.SheetNames.forEach(function(s) {
+      const csv = XLSX.utils.sheet_to_csv(wb.Sheets[s], { blankrows: false });
+      if (csv.trim().length > 5) t += 'SHEET: ' + s + '\n' + csv + '\n\n';
+    });
+    return t;
+  } catch(e) { return 'Parse error: ' + e.message; }
+}
+
+function csvToText(buf, fname) {
+  return 'FILE: ' + fname + '\n\n' + new TextDecoder().decode(buf);
+}
+
+// ── PROGRESS ──────────────────────────────────────────────────────────────────
+function stepProgress(n, label) {
+  for (let i = 1; i <= 6; i++) {
+    const el = document.getElementById('st' + i);
+    if (!el) continue;
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+  document.getElementById('progFill').style.width = Math.round((n / 6) * 100) + '%';
+  if (label) document.getElementById('loadingTitle').textContent = label;
+}
+
+function sleep(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+// ── SYSTEM PROMPT ─────────────────────────────────────────────────────────────
+const SYSTEM_PROMPT = 'You are an expert employee benefits auditor for Paragon Partners, a wholesale general agency (GA) based in Scottsdale, AZ. Your job is to compare two files and surface every discrepancy across all benefit lines. Return ONLY valid JSON with no markdown, no explanation, no preamble.\n\nSTEP 0 - IDENTIFY BOTH FILE TYPES\n\nFILE TYPE A - CARRIER RECORDS:\n  UHC MEMBERS LIST REPORT (.xlsx): Data starts row 11. Relationship=Self means subscriber. Active = Expiration=9999-12-31 AND no Termination date. Medical plan codes: HP34002575i8026B=HSA, P500i80LX21B=CoPay $500/$1000, P1000i80LX21B=CoPay $1000/$2000.\n  UHC INVOICE: Each subscriber appears as TWO charge lines. Count each subscriber ONCE.\n  PRINCIPAL FINANCIAL: One row per member. Skip Termination rows with $0.00. Basic Life only = waived voluntary.\n\nFILE TYPE B - ENROLLMENT SOURCE:\n  RENEWAL CHANGE LOG: "Added Coverage" = enrolled. CRITICAL: This is a CHANGE LOG. Employees NOT in file may still be validly enrolled from prior periods. Do NOT flag them.\n  EMPLOYEE NAVIGATOR EXPORT: One row per enrollment. Active = Start Date populated AND End Date blank AND Enrollment Type=Current. Coverage Level: Employee=E, Employee+Spouse=ES, Employee+Child(ren)=EC, Employee+Family=ESC.\n\nSTEP 1 - BUILD CARRIER LIST: Extract every active subscriber and coverage per product line.\nSTEP 2 - BUILD ENROLLMENT LIST: Extract what each subscriber SHOULD have per product line.\nSTEP 3 - CROSS-REFERENCE:\n  TERMED_BILLED: Active on carrier but NOT in enrollment. Flag each product separately.\n  MISSING_CARRIER: In enrollment but NOT on carrier.\n  PLAN_MISMATCH: Same product, different plans.\n  TIER_MISMATCH: Different coverage tiers.\n  DUPLICATE: Same subscriber appears twice on carrier for same product.\n  RATE_MISMATCH: Billed amount differs significantly from expected.\n\nCRITICAL RULES:\n- Enrollment source is GOSPEL.\n- For change logs: employees NOT listed are existing members. Do NOT flag them.\n- Do NOT cross-reference across different product lines.\n- Do NOT flag Basic Life discrepancies.\n- Do NOT flag employee as missing medical if they only have voluntary lines in enrollment.\n- Only flag confirmed discrepancies.\n\nReturn exactly this JSON:\n{"carrier":"","group":"","invoicePeriod":"","invoiceTotal":0,"invoiceCount":0,"rosterCount":0,"totalFlags":0,"totalAtRisk":0,"flags":[{"type":"TERMED_BILLED|MISSING_CARRIER|PLAN_MISMATCH|TIER_MISMATCH|DUPLICATE|RATE_MISMATCH","severity":"critical|warning|info","memberName":"Last, First","lineOfCoverage":"Medical|Dental|Vision|Life|STD|LTD|Accident|Other","tier":"E|ES|EC|ESC","billedAmount":0,"plan":"","description":"","recommendedAction":""}],"headcounts":[{"tier":"E","tierLabel":"Employee Only","carrier":0,"enrollment":0,"diff":0,"status":"Match|Gap"},{"tier":"ES","tierLabel":"Employee + Spouse","carrier":0,"enrollment":0,"diff":0,"status":"Match|Gap"},{"tier":"EC","tierLabel":"Employee + Child(ren)","carrier":0,"enrollment":0,"diff":0,"status":"Match|Gap"},{"tier":"ESC","tierLabel":"Employee + Family","carrier":0,"enrollment":0,"diff":0,"status":"Match|Gap"}],"premiumBilled":0,"premiumExpected":0,"cleanMembers":[{"name":"Last, First","tier":"","plan":"","amount":0}],"summaryNote":""}';
+
+// ── RUN AUDIT ─────────────────────────────────────────────────────────────────
+async function runAudit() {
+  const group   = document.getElementById('fGroup').value.trim()   || 'Unknown Group';
+  const period  = document.getElementById('fPeriod').value.trim()  || 'Unknown Period';
+  const auditor = document.getElementById('fAuditor').value.trim() || '';
+  const errBox  = document.getElementById('errBox');
+
+  errBox.style.display = 'none';
+  document.getElementById('runBtn').disabled = true;
+  showAuditState('auditLoading');
+
+  try {
+    stepProgress(1, 'Reading carrier file...');
+    await sleep(200);
+
+    let invContent;
+    if (invData.ext === 'pdf') {
+      invContent = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: invData.data.split(',')[1] } };
+    } else {
+      const t = invData.ext === 'csv' ? csvToText(invData.data, invData.name) : sheetToText(invData.data, invData.name);
+      invContent = { type: 'text', text: 'CARRIER FILE:\n' + t };
+    }
+
+    stepProgress(2, 'Reading enrollment source...');
+    await sleep(200);
+    const rosText = rosData.ext === 'csv' ? csvToText(rosData.data, rosData.name) : sheetToText(rosData.data, rosData.name);
+
+    stepProgress(3, 'Normalizing records...');
+    await sleep(200);
+    stepProgress(4, 'Cross-referencing with AI...');
+
+    const userMsg = 'Audit these files.\nGroup: ' + group + '\nPeriod: ' + period + '\nAudited by: ' + auditor + '\n\nENROLLMENT SOURCE:\n' + rosText.substring(0, 9000);
+
+    let resp;
+    try {
+      resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': API_KEY,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: MODEL,
+          max_tokens: 4096,
+          system: SYSTEM_PROMPT,
+          messages: [{ role: 'user', content: [invContent, { type: 'text', text: userMsg }] }]
+        })
+      });
+    } catch(fetchErr) {
+      throw new Error('Network error — cannot reach api.anthropic.com. ' + fetchErr.message);
+    }
+
+    if (!resp.ok) {
+      let body = '';
+      try { const j = await resp.json(); body = j.error && j.error.message ? j.error.message : JSON.stringify(j); } catch(x) {}
+      throw new Error('API ' + resp.status + ': ' + (body || 'Unknown error'));
+    }
+
+    stepProgress(5, 'Running audit rules...');
+    await sleep(200);
+
+    const result = await resp.json();
+    if (!result.content || !result.content[0]) throw new Error('Empty API response');
+
+    let raw = result.content[0].text.trim();
+    if (raw.startsWith('```')) raw = raw.replace(/^```json?\n?/, '').replace(/\n?```$/, '');
+    raw = raw.replace(/^[^{]*/, '').replace(/[^}]*$/, '');
+
+    const parsed = JSON.parse(raw);
+    auditResult = parsed;
+    auditResult.group   = parsed.group   || group;
+    auditResult.period  = parsed.invoicePeriod || period;
+    auditResult.auditor = auditor;
+    auditResult.date    = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    stepProgress(6, 'Building report...');
+    await sleep(300);
+
+    document.getElementById('topbarGroupBadge').textContent = auditResult.group;
+    document.getElementById('topbarGroupBadge').classList.add('visible');
+
+    logToAirtable(auditResult);
+    renderFindings(auditResult);
+    showAuditState('auditFindings');
+
+  } catch(err) {
+    console.error('Audit error:', err);
+    showAuditState('auditUpload');
+    document.getElementById('runBtn').disabled = false;
+    errBox.textContent = 'Error: ' + err.message;
+    errBox.style.display = 'block';
+  }
+}
+
+// ── RENDER FINDINGS ───────────────────────────────────────────────────────────
+function renderFindings(r) {
+  document.getElementById('findingsTitle').textContent = r.group + ' — ' + r.period;
+  document.getElementById('findingsMeta').textContent =
+    (r.carrier || 'Unknown Carrier') + ' · ' + r.invoiceCount + ' on invoice · ' +
+    r.rosterCount + ' on roster · Audited by ' + (r.auditor || 'Paragon') + ' · ' + r.date;
+
+  document.getElementById('summaryTiles').innerHTML = [
+    { num: r.invoiceCount,             lbl: 'Invoice lines',  cls: '' },
+    { num: r.rosterCount,              lbl: 'Roster members', cls: '' },
+    { num: r.totalFlags,               lbl: 'Flags found',    cls: r.totalFlags > 0 ? 'alert' : 'good' },
+    { num: '$' + fmt0(r.totalAtRisk),  lbl: 'At risk / mo',  cls: r.totalAtRisk > 0 ? 'alert' : 'good' },
+  ].map(function(t) {
+    return '<div class="kpi-cell"><div class="kpi-num ' + t.cls + '">' + t.num + '</div><div class="kpi-lbl">' + t.lbl + '</div></div>';
+  }).join('');
+
+  const banner = document.getElementById('sumBanner');
+  if (r.totalFlags === 0) {
+    banner.innerHTML = '<div class="summary-line clean">No discrepancies found — this audit is clean.</div>';
+  } else {
+    const note = r.summaryNote ? ' · ' + r.summaryNote : '';
+    banner.innerHTML = '<div class="summary-line flagged">' + r.totalFlags + ' flag' + (r.totalFlags > 1 ? 's' : '') + ' · $' + fmt0(r.totalAtRisk) + '/mo at risk' + note + '</div>';
+  }
+
+  const flags = r.flags || [];
+  const types = ['all'].concat(Array.from(new Set(flags.map(function(f) { return f.type; }))));
+  document.getElementById('filterPills').innerHTML = types.map(function(t) {
+    const count = t === 'all' ? flags.length : flags.filter(function(f) { return f.type === t; }).length;
+    return '<button class="fpill ' + (t === 'all' ? 'active' : '') + '" onclick="setFilter(event,\'' + t + '\')">' + (t === 'all' ? 'All' : t.replace(/_/g, ' ')) + ' <span style="opacity:.5">(' + count + ')</span></button>';
+  }).join('');
+
+  renderTable(flags);
+
+  if (r.cleanMembers && r.cleanMembers.length) {
+    const rows = r.cleanMembers.map(function(m) {
+      return '<tr><td class="td-member">' + m.name + '</td><td style="color:var(--ink-3)">' + (m.tier || '') + '</td><td style="color:var(--muted)">' + (m.plan || '') + '</td><td style="text-align:right;color:var(--muted)">$' + fmt2(m.amount || 0) + '</td></tr>';
+    }).join('');
+    document.getElementById('cleanSection').innerHTML =
+      '<div class="clean-section">' +
+      '<div class="clean-title">Clean members — no flags (' + r.cleanMembers.length + ')</div>' +
+      '<div class="table-wrap"><table class="ftable"><thead><tr><th>Member</th><th>Tier</th><th>Plan</th><th style="text-align:right">Billed</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '</div>';
+  } else {
+    document.getElementById('cleanSection').innerHTML = '';
+  }
+}
+
+function renderTable(flags) {
+  const filtered = activeFilter === 'all' ? flags : flags.filter(function(f) { return f.type === activeFilter; });
+  document.getElementById('findingsCount').textContent = filtered.length + ' finding' + (filtered.length !== 1 ? 's' : '');
+
+  if (filtered.length === 0) {
+    document.getElementById('findingsBody').innerHTML = '<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted);">No findings match this filter.</td></tr>';
+    return;
+  }
+
+  document.getElementById('findingsBody').innerHTML = filtered.map(function(f) {
+    const sev = f.severity || 'warning';
+    return '<tr>' +
+      '<td style="padding-top:14px;"><span class="sdot ' + sev + '"></span></td>' +
+      '<td><span class="ttag">' + (f.type || '').replace(/_/g, ' ') + '</span></td>' +
+      '<td><div class="td-member">' + (f.memberName || '—') + '</div><div class="td-sub">' + (f.lineOfCoverage || '') + (f.tier ? ' · ' + f.tier : '') + '</div></td>' +
+      '<td class="td-desc">' + (f.description || '') + '</td>' +
+      '<td class="td-amt">$' + fmt2(f.billedAmount || 0) + '</td>' +
+      '</tr>';
+  }).join('');
+}
+
+function setFilter(e, type) {
+  activeFilter = type;
+  document.querySelectorAll('#filterPills .fpill').forEach(function(p) { p.classList.remove('active'); });
+  e.target.classList.add('active');
+  if (auditResult) renderTable(auditResult.flags || []);
+}
+
+// ── PDF ───────────────────────────────────────────────────────────────────────
+async function downloadPDF() {
+  if (!auditResult) return;
+  const r = auditResult;
+  const brand = getBrokerBrand(r.auditor);
+  function hexRgb(hex) { return { r: parseInt(hex.slice(1,3),16), g: parseInt(hex.slice(3,5),16), b: parseInt(hex.slice(5,7),16) }; }
+  const rgb = hexRgb(brand.color);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  const W = 215.9, ML = 15, MR = 15, CW = W - ML - MR;
+  let y = 0;
+
+  doc.setFillColor(rgb.r, rgb.g, rgb.b);
+  doc.rect(0, 0, W, 52, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold'); doc.setFontSize(14);
+  doc.text('Membership Audit Report', ML, 13);
+  doc.setFont('helvetica','normal'); doc.setFontSize(7);
+  doc.setTextColor(200,230,225);
+  doc.text('Generated by Paragon Partners · ' + r.date, ML, 20);
+  if (brand.name) { doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(255,255,255); doc.text(brand.name, W-MR, 13, {align:'right'}); }
+  doc.setDrawColor(255,255,255); doc.setLineWidth(0.1); doc.setGlobalAlpha(0.2); doc.line(ML,24,W-MR,24); doc.setGlobalAlpha(1);
+
+  const meta = [['GROUP',r.group],['CARRIER',r.carrier||''],['PERIOD',r.period],['TOTAL','$'+fmt2(r.premiumBilled||0)],['AUDITED BY',r.auditor||''],['DATE',r.date]];
+  const cw = CW/3;
+  meta.forEach(function(item, i) {
+    const x = ML + (i%3)*cw, by = 29 + Math.floor(i/3)*11;
+    doc.setFontSize(6); doc.setFont('helvetica','normal'); doc.setTextColor(180,220,215); doc.text(item[0], x, by);
+    doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255); doc.text(String(item[1]||'').substring(0,32), x, by+5);
+  });
+  y = 60;
+
+  const kpis = [{l:'Invoice Lines',v:String(r.invoiceCount),w:false},{l:'Roster Members',v:String(r.rosterCount),w:false},{l:'Flags Found',v:String(r.totalFlags),w:r.totalFlags>0},{l:'At Risk/Mo',v:'$'+fmt0(r.totalAtRisk),w:r.totalAtRisk>0}];
+  const kw = CW/4-2;
+  kpis.forEach(function(k,i) {
+    const kx = ML+i*(kw+2.7);
+    doc.setFillColor(k.w?252:248,k.w?235:250,k.w?235:248);
+    doc.setDrawColor(k.w?240:224,k.w?149:235,k.w?149:232);
+    doc.roundedRect(kx,y,kw,16,2,2,'FD');
+    doc.setFontSize(13); doc.setFont('helvetica','bold');
+    doc.setTextColor(k.w?163:rgb.r,k.w?45:rgb.g,k.w?45:rgb.b);
+    doc.text(k.v, kx+kw/2, y+8.5, {align:'center'});
+    doc.setFontSize(6.5); doc.setFont('helvetica','normal'); doc.setTextColor(100,100,100);
+    doc.text(k.l.toUpperCase(), kx+kw/2, y+13.5, {align:'center'});
+  });
+  y += 22;
+
+  if (r.totalFlags===0) {
+    doc.setFillColor(237,247,242); doc.roundedRect(ML,y,CW,9,2,2,'F');
+    doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(26,122,74);
+    doc.text('No flags found — this audit is clean.', ML+5, y+6);
+  } else {
+    doc.setFillColor(253,243,242); doc.roundedRect(ML,y,CW,9,2,2,'F');
+    doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(201,58,46);
+    doc.text(r.totalFlags+' flag(s) · $'+fmt0(r.totalAtRisk)+'/mo at risk · '+(r.summaryNote||'').substring(0,75), ML+5, y+6);
+  }
+  y += 14;
+
+  if (r.flags && r.flags.length) {
+    doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(80,80,80);
+    doc.text('AUDIT FINDINGS', ML, y);
+    doc.setDrawColor(rgb.r,rgb.g,rgb.b); doc.setLineWidth(0.3); doc.line(ML,y+1.5,W-MR,y+1.5); doc.setLineWidth(0.2);
+    y += 6;
+    r.flags.forEach(function(f) {
+      const bgs = {critical:[253,243,242],warning:[253,246,236],info:[237,242,253]};
+      const fgs = {critical:[201,58,46],warning:[184,108,26],info:[26,86,196]};
+      const bg = bgs[f.severity||'warning']||bgs.warning;
+      const fg = fgs[f.severity||'warning']||fgs.warning;
+
+      // Full text wrapping — no substring truncation
+      const textColW = CW - 42;
+      doc.setFontSize(7);
+      const descLines = doc.splitTextToSize(f.description || '', textColW);
+      const actLines  = f.recommendedAction
+        ? doc.splitTextToSize(f.recommendedAction, textColW)
+        : [];
+
+      // Dynamic row height: top pad (8) + name row (6) + desc block + gap + action block + bottom pad (5)
+      const descH = descLines.length * 3.8;
+      const actH  = actLines.length  ? 2 + actLines.length * 3.5 : 0;
+      const rowH  = Math.max(18, 8 + 6 + descH + actH + 5);
+
+      // Page break before this block if it won't fit
+      if (y + rowH > 252) { doc.addPage(); y = 18; }
+
+      // Card background
+      doc.setFillColor(249,249,249); doc.setDrawColor(225,225,225);
+      doc.roundedRect(ML, y, CW, rowH, 1.5, 1.5, 'FD');
+
+      // Severity pill
+      doc.setFillColor(bg[0],bg[1],bg[2]);
+      doc.roundedRect(ML+3, y+3, 30, 5, 1, 1, 'F');
+      doc.setFontSize(6); doc.setFont('helvetica','bold'); doc.setTextColor(fg[0],fg[1],fg[2]);
+      doc.text((f.type||'').replace(/_/g,' '), ML+4.5, y+6.8);
+
+      // Member name
+      doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(30,30,30);
+      doc.text(f.memberName||'Unknown', ML+38, y+7);
+
+      // LOC + tier subtitle
+      const locStr = [f.lineOfCoverage, f.tier].filter(Boolean).join(' · ');
+      if (locStr) {
+        doc.setFontSize(6.5); doc.setFont('helvetica','normal'); doc.setTextColor(140,140,140);
+        doc.text(locStr, ML+38, y+11);
+      }
+
+      // Amount top-right
+      doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(201,58,46);
+      doc.text('$'+fmt2(f.billedAmount||0)+'/mo', W-MR, y+7, {align:'right'});
+
+      // Description — full wrapped
+      let textY = y + 15;
+      doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(70,70,70);
+      doc.text(descLines, ML+38, textY, {lineHeightFactor: 1.4});
+      textY += descLines.length * 3.8;
+
+      // Recommended action — full wrapped, italic teal
+      if (actLines.length) {
+        textY += 2;
+        doc.setFontSize(6.8); doc.setFont('helvetica','italic'); doc.setTextColor(11,100,88);
+        doc.text(actLines, ML+38, textY, {lineHeightFactor: 1.35});
+      }
+
+      y += rowH + 2;
+    });
+  }
+
+  if (r.headcounts && r.headcounts.length) {
+    if (y+40>252) { doc.addPage(); y=18; }
+    doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(80,80,80);
+    doc.text('HEADCOUNT RECONCILIATION', ML, y);
+    doc.line(ML,y+1.5,W-MR,y+1.5); y+=5;
+    doc.autoTable({
+      startY:y,
+      head:[['Coverage Tier','Carrier','Enrollment','Diff','Status']],
+      body:r.headcounts.map(function(h){return[h.tierLabel||h.tier,String(h.carrier||0),String(h.enrollment||0),(h.diff>0?'+':'')+String(h.diff),h.status];}),
+      margin:{left:ML,right:MR},
+      headStyles:{fillColor:[rgb.r,rgb.g,rgb.b],textColor:255,fontSize:7.5},
+      bodyStyles:{fontSize:8},
+      theme:'grid'
+    });
+    y = doc.lastAutoTable.finalY+6;
+  }
+
+  const pages = doc.getNumberOfPages();
+  for (let i=1;i<=pages;i++) {
+    doc.setPage(i);
+    doc.setFillColor(248,249,250); doc.rect(0,272,W,14,'F');
+    doc.setDrawColor(228,230,235); doc.line(0,272,W,272);
+    doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(150,150,150);
+    doc.text((brand.name||'Paragon Partners Ltd.')+' · Audit ID: PAR-'+r.date.replace(/[^0-9]/g,'').substring(0,8), ML, 279);
+    doc.text('Page '+i+' of '+pages, W-MR, 279, {align:'right'});
+  }
+
+  doc.save((r.group||'audit').replace(/[^a-z0-9 ]/gi,'').trim()+' - Membership Audit - '+r.date+'.pdf');
+}
+
+// ── EXCEL ─────────────────────────────────────────────────────────────────────
+function downloadExcel() {
+  if (!auditResult) return;
+  const r = auditResult;
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+    ['PARAGON PARTNERS — MEMBERSHIP AUDIT'],[''],
+    ['Group:',r.group],['Carrier:',r.carrier||''],['Period:',r.period],
+    ['Invoice Total:',r.premiumBilled||0],['Audited By:',r.auditor],['Date:',r.date],[''],
+    ['SUMMARY'],['Invoice Lines:',r.invoiceCount],['Roster Members:',r.rosterCount],
+    ['Total Flags:',r.totalFlags],['At Risk ($/mo):',r.totalAtRisk],
+  ]), 'Summary');
+  if (r.flags && r.flags.length) {
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ['Severity','Type','Member','Line','Tier','Amount','Description','Action'],
+      ...r.flags.map(function(f){return[f.severity,f.type,f.memberName,f.lineOfCoverage,f.tier,f.billedAmount,f.description,f.recommendedAction];})
+    ]), 'Findings');
+  }
+  if (r.cleanMembers && r.cleanMembers.length) {
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ['Member','Tier','Plan','Billed'],
+      ...r.cleanMembers.map(function(m){return[m.name,m.tier,m.plan,m.amount];})
+    ]), 'Clean Members');
+  }
+  XLSX.writeFile(wb, (r.group||'audit').replace(/[^a-z0-9 ]/gi,'').trim()+' - Membership Audit - '+r.date+'.xlsx');
+}
+
+// ── AIRTABLE ──────────────────────────────────────────────────────────────────
+async function logToAirtable(r) {
+  try {
+    const bd = (r.flags||[]).reduce(function(a,f){a[f.type]=(a[f.type]||0)+1;return a;},{});
+    await fetch('https://api.airtable.com/v0/'+AT_BASE+'/Audits',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+AT_TOKEN},
+      body:JSON.stringify({fields:{
+        'Broker / Agency':r.auditor||'Unknown','Group':r.group||'','Carrier':r.carrier||'',
+        'Invoice Period':r.period||'','Invoice Total':Number(r.premiumBilled||0),
+        'Invoice Count':Number(r.invoiceCount||0),'Roster Count':Number(r.rosterCount||0),
+        'Total Flags':Number(r.totalFlags||0),'Amount at Risk':Number(r.totalAtRisk||0),
+        'Flag Breakdown':JSON.stringify(bd),'Audit Date':new Date().toISOString()
+      }})
+    });
+  } catch(e) { console.log('Airtable:', e); }
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function fmt2(n) { return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmt0(n) { return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load', function() {
+  var inv = document.getElementById('invFile');
+  var ros = document.getElementById('rosFile');
+  if (inv) inv.addEventListener('change', function() { handleFile('inv', this); });
+  if (ros) ros.addEventListener('change', function() { handleFile('ros', this); });
+});
+</script>
+</body>
+</html>

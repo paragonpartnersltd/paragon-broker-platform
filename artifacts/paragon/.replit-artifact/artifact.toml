@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Paragon — Broker Operating Platform"
+version = "1.0.0"
+id = "artifacts/paragon"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23828
+
+[services.development]
+run = "pnpm --filter @workspace/paragon run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/paragon", "run", "build" ]
+publicDir = "artifacts/paragon/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23828"
+BASE_PATH = "/"

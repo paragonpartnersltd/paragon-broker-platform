@@ -1,0 +1,85 @@
+# Excel Output — Round 5 Addendum
+
+**Component:** ExcelJS-generated spreadsheet output from Plan Analysis feature (Paragon OS)
+**Context:** Two additional structural fixes to ship alongside the Round 5 fixes (border removal, blue "No change" cleanup, uniform zebra striping).
+
+---
+
+## Additional Fix 1 — Stretch ALL section header bands across the full spreadsheet width
+
+**Problem:** The dark navy section header rows ("CARRIER INFO," "PLAN DESIGN," "ENROLLMENT & RATES," "PREMIUM SUMMARY") currently fill only column A. The carrier columns to the right (Current, Renewal, Alternative 1, 2, 3, 4) show white/empty cells in the same row, breaking the visual rhythm. Section headers should read as full-width dividers that span the entire data zone.
+
+**Fix:**
+- For every section header row (CARRIER INFO, PLAN DESIGN, ENROLLMENT & RATES, PREMIUM SUMMARY), apply the dark navy fill to ALL cells in the row, from column A through the last alternative carrier column (column G or wherever the data zone ends)
+- The text label ("CARRIER INFO," etc.) remains in column A, left-aligned, in white bold text
+- The remaining cells in the row (B, C, D, E, F, G) should have:
+  - Same dark navy background fill
+  - No text content (or empty string)
+  - No borders on the inner cell edges so the band reads as one continuous bar
+  - Standard row height matching the section header rows you've already established
+
+**Implementation approach in ExcelJS:**
+- Either merge the section header row across all columns (`worksheet.mergeCells('A4:G4')` for example), then apply the navy fill and white text to the merged cell
+- Or apply the navy fill to each cell in the row individually, leaving the text only in column A
+- Merging is cleaner and produces a single unified band; individual cell fill works if you need to preserve column widths for some reason
+
+---
+
+## Additional Fix 2 — Move carrier identification above the section header band
+
+**Problem:** The Current/Renewal sub-column labels (under the Guardian logo) currently sit inside the data zone, below the CARRIER INFO section header. This means the carrier identity (logo + Current/Renewal labels) is visually separated from the Alternative 1, 2, 3, 4 column headers — they're at different vertical positions, which fragments the column header zone.
+
+**Fix:**
+- Restructure the row order at the top of each tab so that ALL carrier identification (logos AND sub-labels) lives ABOVE the first section header band ("CARRIER INFO")
+- The correct row order from top to bottom:
+  1. **Masthead row 1:** Title ("Arizona Baptist — Plan Analysis") — dark navy band, full width
+  2. **Masthead row 2:** Metadata ("Effective: June 1, 2026 · Broker: Darren Griffith, Acrisure · Prepared by: Patrick Hart") — dark navy band, full width
+  3. **Logo row:** Carrier logos (Guardian, Equitable, Mutual of Omaha, Lincoln Financial) centered above their respective column units — taller row height (~48-54px) to accommodate logos
+  4. **Carrier sub-label row:** "Current" / "Renewal" sub-labels under the incumbent logo, "Alternative 1" / "Alternative 2" / "Alternative 3 ★ Rec." / "Alternative 4" labels under the alternative logos — all in the same row, same typographic treatment
+  5. **First section header band:** "CARRIER INFO" — dark navy full-width band
+  6. **Data rows under CARRIER INFO:** Carrier, Plan Name, Plan Type, Network, Rate Guarantee
+  7. **Next section header band:** "PLAN DESIGN" — dark navy full-width band
+  8. **Data rows under PLAN DESIGN:** Benefit-specific values
+  9. ...and so on for ENROLLMENT & RATES and PREMIUM SUMMARY
+
+**Why this matters:** With this restructuring, every column header (logo + sub-label) sits in the SAME two-row zone above the data. The section header bands ("CARRIER INFO," etc.) become true horizontal dividers that visually separate sections of data, not interruptions in the column header zone.
+
+The current state has Current/Renewal labels living inside the CARRIER INFO data zone, which makes them feel like row labels rather than column headers. The fix elevates them to where they belong — above all data, alongside the alternative column labels.
+
+---
+
+## Combined Visual Result After Round 5 + Addendum
+
+After all Round 5 fixes ship, the top of every spreadsheet tab should look like:
+
+```
+[============= MASTHEAD: Title =============]  (dark navy, full width)
+[========== MASTHEAD: Metadata ============]  (dark navy, full width)
+
+[blank A] [Guardian logo] [Equitable logo] [Mutual of Omaha logo] [Lincoln logo] [Alt 4 logo or blank]
+
+[blank A] [Current][Renewal] [Alternative 1] [Alternative 2] [Alternative 3 ★ Rec.] [Alternative 4]
+
+[========================== CARRIER INFO ==========================]  (full-width dark navy band)
+
+Carrier               Guardian      Equitable    Mutual of Omaha   Lincoln National Life Insurance Co.   —
+Plan Name             —             —            —                 —                                       —
+Plan Type             Short Term... Short-Term...                  Short-Term...                            —
+...
+[========================== PLAN DESIGN ==========================]  (full-width dark navy band)
+
+Benefit %             60%           60%          60%               60%                                       —
+...
+```
+
+Each section header band is a clean full-width divider. The column header zone is visually unified at the top. The data zone reads as a clean grid with consistent zebra striping and no decorative interruptions.
+
+---
+
+## Suggested Build Order (Combined with Existing Round 5)
+
+1. Border removal under Annual Premium (Round 5, item 1.3) — quickest fix
+2. Blue "No change" text cleanup (Round 5, item 1.1) — quick fix
+3. Move carrier identification above the section header band (Addendum, Fix 2) — structural change, do this before zebra striping so the row positions are settled
+4. Stretch section header bands full width (Addendum, Fix 1) — structural change
+5. Uniform zebra striping (Round 5, item 1.2) — apply last so it's painted onto the finalized structure

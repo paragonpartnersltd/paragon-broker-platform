@@ -1,0 +1,62 @@
+Build a secure outbound email integration for our internal RFP management tool using Microsoft 365 and Microsoft Graph API.
+
+Goal:
+- Allow authorized users inside the app to send RFP emails with attachments to multiple carrier recipients at once
+- Emails must send from a dedicated Paragon mailbox (example: rfp@paragonpartners.cc) through Microsoft 365
+- This is outbound-send only; do not build inbox reading, calendar access, contacts sync, or mailbox search
+
+Technical requirements:
+- Use Microsoft Entra ID for authentication
+- Use Microsoft Graph API for sending email
+- Prefer application-permission architecture if possible, limited to only the approved mailbox
+- If delegated auth is required for part of the workflow, keep permissions minimal and document why
+- Request only the minimum Microsoft Graph permission required to send outbound mail:
+  - Mail.Send
+- Do NOT request:
+  - Mail.Read
+  - Mail.ReadWrite
+  - Calendars.Read
+  - Contacts.Read
+  - Files.Read.All
+  - any broad directory permissions unless absolutely required and justified
+
+Security requirements:
+- Store all secrets in Replit environment secrets only
+- Never hardcode client secrets, tenant IDs, or access tokens
+- Do not log access tokens, refresh tokens, raw attachment contents, or raw email body content
+- Limit sending to a single approved mailbox or a small approved list of mailboxes only
+- Include rate limiting and basic abuse protection
+- Validate recipient email addresses before sending
+- Restrict file uploads by allowed file types and size limits
+- Virus-scan or sanitize uploaded files before sending if feasible
+- Keep an audit log of:
+  - who initiated the send
+  - timestamp
+  - recipients
+  - subject
+  - attachment filenames
+  - send status
+- Do not store uploaded files longer than necessary; use a defined retention policy
+
+Functional requirements:
+- Support multiple recipients across To and CC
+- Support file attachments
+- Support a reusable RFP email template
+- Return delivery/send status clearly in the UI
+- Save a sent record in the app database with metadata only
+- Optionally save Microsoft message ID if available
+
+Admin/setup requirements:
+- Provide step-by-step instructions for:
+  - Microsoft Entra app registration
+  - Graph API permission setup
+  - admin consent
+  - restricting mailbox access to the dedicated mailbox only
+  - configuring the dedicated Paragon mailbox
+  - environment variables needed in Replit
+
+Output:
+- Production-ready code
+- Clear setup guide
+- Clear explanation of why each requested permission is needed
+- A short security notes section listing key risks and how this implementation reduces them

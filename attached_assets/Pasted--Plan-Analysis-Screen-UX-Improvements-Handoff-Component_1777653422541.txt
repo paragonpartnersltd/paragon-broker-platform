@@ -1,0 +1,180 @@
+# Plan Analysis Screen — UX Improvements Handoff
+
+**Component:** Plan Analysis (Paragon OS)
+**Reference screen:** Praxis Resources — Medical Renewal 7.1.26
+**Goal:** Move from comparison-first to recommendation-first flow, tighten visual hierarchy, and surface AI judgment as the headline of the experience.
+
+---
+
+## Priority 1 — High-Impact Changes (Ship First)
+
+### 1.1 Add a recommendation banner above the comparison cards
+
+**Problem:** The AI Recommendation is buried in a top-right button. The broker has to read all three cards and figure out the answer themselves.
+
+**Change:** Render a recommendation banner directly above the three plan cards. Banner should contain:
+- Plain-English headline with the recommended action (e.g., "Recommended: Move to UHC PPO — saves $362,497 vs. current with comparable benefits")
+- 1–2 sentence reasoning summary
+- A "See full reasoning" link/button that expands an inline panel or opens a side drawer with the detailed AI analysis
+- Subtle highlight border or background (light teal/mint, matching the existing accent color)
+
+**Implementation notes:**
+- The banner should be the first thing below the page header, before the Medical/Dental/Vision tabs
+- On initial load, the banner should be expanded by default
+- Allow the user to dismiss/collapse if they want to review independently
+- The recommended plan card below should get a subtle "Recommended" badge that visually ties to the banner
+
+### 1.2 Diff-highlight cells that differ from the current plan
+
+**Problem:** All benefit rows are visually equal weight, but only some values differ from the current plan. The eye has to do the comparison work manually.
+
+**Change:** In each non-current plan card, apply a subtle background tint to any benefit row whose value differs from the Current Plan card. Use:
+- Light yellow/amber for values that are *worse* than current (higher deductible, higher OOP, lower coinsurance, etc.)
+- Light green for values that are *better* than current
+- No tint for values that match current
+
+**Implementation notes:**
+- The Current Plan card itself should have no diff highlighting (it's the baseline)
+- Add a small legend below the cards: "▮ Better than current  ▮ Worse than current"
+- Calculate diffs server-side or in component state — don't rely on visual heuristics
+- For non-numeric or qualitative differences, default to the worse-than-current treatment if uncertain
+
+### 1.3 Standardize card labels into one consistent system
+
+**Problem:** Three cards have three different label styles ("RENEWAL · IN FORCE" pill at top-left, no top label on middle card, "BEST VALUE" pill on right). Middle card has a yellow "+3% more than best" warning that's inconsistent with the others.
+
+**Change:** Apply a uniform labeling system across all three cards:
+- Top-left of every card gets a positioning pill: "Current Plan" / "Alternative" / "Recommended"
+- Use consistent color treatment: neutral gray for Current, neutral blue for Alternative, accent green for Recommended
+- Remove the separate "+3% more than best" yellow warning — that information belongs in the diff highlighting (1.2) or the recommendation banner (1.1)
+- Remove the redundant "Current Plan" pill at the bottom of the first card (the top label already says it)
+
+### 1.4 Rebalance the action button hierarchy in the header
+
+**Problem:** Export, AI Recommendation, and Push to Sold are visually similar weight but have very different importance and frequency.
+
+**Change:**
+- **Push to Sold** stays as the primary filled button (dark navy, white text) — correct as is
+- **AI Recommendation** button can be removed entirely if 1.1 is implemented (the recommendation is now inline)
+- **Export** becomes a secondary outlined button, slightly smaller
+- Consider adding a clear visual gap between Export (utility action) and Push to Sold (final action)
+
+**Implementation notes:**
+- If keeping the AI Recommendation button as a backup access point, demote it to a tertiary text link or icon button
+- The header should read: page title + metadata on left, [Export] [Push to Sold] on right
+
+---
+
+## Priority 2 — Medium-Impact Changes
+
+### 2.1 Separate line-of-coverage tabs from view controls
+
+**Problem:** The Medical/Dental/Vision/+More tabs and the Re-upload Plans / Summary / Detailed Matrix controls are crowded together in the same horizontal band, even though they do different things.
+
+**Change:**
+- Move the line-of-coverage tabs (Medical/Dental/Vision/+More) directly under the page title and metadata, styled as a segmented control or breadcrumb-style nav
+- Keep the right-side controls (Re-upload Plans, Summary/Detailed Matrix toggle) in their own toolbar row below
+- This gives breathing room and supports adding more coverage lines (Life, STD, LTD, AD&D, Voluntary, etc.) without crowding
+
+**Implementation notes:**
+- The line-of-coverage tabs should feel like primary navigation; the view controls should feel like utility chrome
+- Consider adding a small count indicator next to each tab if relevant (e.g., "Medical (3)" showing 3 plans uploaded)
+
+### 2.2 Elevate the "Add SBC" affordance
+
+**Problem:** SBCs are core deliverables for client handoff and compliance, but the "Add SBC" link is a tiny gray link at the top of each card that's easy to miss.
+
+**Change:**
+- Convert "Add SBC" to a proper outlined button or button-styled link, sized to match the importance of the action
+- Alternative: move SBC management to a per-plan detail view (when clicking into a plan card) rather than on the comparison card itself
+- If keeping inline, add a small status indicator showing whether an SBC is already attached (✓ SBC attached / + Add SBC)
+
+### 2.3 Standardize benefit row alignment across cards
+
+**Problem:** Benefit rows within each card use left-aligned labels and right-aligned values, but the rows don't align *across* the three cards. This makes horizontal scanning harder than it should be.
+
+**Change:**
+- Ensure the benefit rows (Deductible, OOP Max, Coinsurance, PCP, Specialist, Rx) align horizontally across all three cards — same row heights, same vertical positioning
+- Use a fixed-width label column and a flexible value column
+- Consider whether the cards should share a single underlying table structure rather than three independent card components, with the visual "card" treatment being a background/border layer on top
+
+---
+
+## Priority 3 — Polish & Minor Refinements
+
+### 3.1 Improve the "/year" subtext readability
+
+**Change:** Either darken the "/year" text under each price for better legibility, or remove it from each card and add a single "Annual cost" label above the entire price row at the top of the comparison section.
+
+### 3.2 Format the effective date and broker line more naturally
+
+**Current:** "Effective 2026-07-01 · Chad Hansen / Insurica Southwest"
+
+**Change to:** "Effective July 1, 2026  ·  Broker: Chad Hansen, Insurica Southwest"
+
+**Implementation notes:**
+- Use a long-form date format (Month Day, Year) for human readability
+- Add the "Broker:" label to clarify the relationship
+- Consider using an em-dash or a different separator if the bullet feels too punctuated
+
+### 3.3 Add inline recommendation reasoning expansion
+
+**Change:** Below the recommendation banner from 1.1, add a collapsible "Why this recommendation?" panel that, when expanded, shows:
+- The specific benefit tradeoffs (e.g., "Coinsurance drops from 100% to 80%, but OOP Max protection compensates")
+- The annual cost delta with percentage
+- Any flags or caveats (e.g., network differences, formulary changes)
+- A "Generate full analysis" button that produces the existing detailed AI output
+
+**Implementation notes:**
+- This replaces the current "AI Recommendation" button as the primary access point
+- Keep the deeper analysis available but don't require a click to see the headline reasoning
+
+---
+
+## Priority 4 — Future Considerations (Don't Build Yet, But Note)
+
+### 4.1 Multi-line coverage rollup
+
+When the broker is comparing multiple lines (Medical + Dental + Vision + Ancillary), there should be a "Total Recommended Spend" summary at the top that rolls up the recommendations across all lines into a single annual figure with delta vs. current. This becomes the headline number for the broker's client conversation.
+
+### 4.2 Plan-level deep dive
+
+When a card is clicked, route to a dedicated plan detail view that shows:
+- Full benefit detail (not just the summary rows)
+- Network access information
+- Formulary/Rx details
+- Provider directory link
+- SBC and other documents
+- AI-generated talking points for the client conversation
+
+### 4.3 Side-by-side custom comparison
+
+Allow the broker to "pin" any 2–3 plans to compare in a focused view, removing the others. Useful when the AI surfaces 5+ options but the broker wants to drill into a specific subset.
+
+---
+
+## Design System Notes for Consistency
+
+- Maintain the existing typography (looks like Inter or Red Hat Display — keep what's there)
+- Maintain the existing color palette (navy primary, mint/teal accents, neutral grays)
+- Use the existing pill/badge component for the standardized card labels in 1.3
+- Recommendation banner accent color should match the existing "BEST VALUE" pill color for visual consistency
+- Diff-highlight tints (1.2) should be subtle — these are background washes, not bold callouts. Opacity around 8–12% for the green/yellow.
+
+---
+
+## Suggested Build Order
+
+1. **First sprint:** 1.3 (label standardization) and 1.4 (button hierarchy) — fastest wins, cleans up visual noise
+2. **Second sprint:** 1.2 (diff highlighting) — biggest scanning improvement
+3. **Third sprint:** 1.1 (recommendation banner) — biggest workflow improvement, requires backend AI integration to surface the headline reasoning
+4. **Fourth sprint:** 2.1, 2.2, 2.3 (information architecture cleanup)
+5. **Fifth sprint:** 3.1, 3.2, 3.3 (polish)
+
+---
+
+## Open Questions for Patrick
+
+- Is the "AI Recommendation" generation already producing the plain-English headline reasoning needed for the banner (1.1), or does the prompt need to be refactored to produce a structured recommendation + reasoning output?
+- For diff highlighting (1.2), should the comparison baseline always be the "Current Plan" card, or should the broker be able to pick any plan as the comparison baseline?
+- Should "Push to Sold" remain a single click, or should it open a confirmation modal that captures sold details (effective date, commission split, etc.) before finalizing?

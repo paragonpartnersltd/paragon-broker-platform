@@ -1,0 +1,39 @@
+Header restructure.
+
+Remove the back arrow from the breadcrumb. Breadcrumb is "Renewals / Neurology and Sleep Medicine" only — no arrow. Add a separate back button only if needed (and only in the top toolbar, not inline with the breadcrumb).
+Breadcrumb: Inter 13px, weight 400, color #6B6B6B (must hit WCAG AA). Slash separator in #B8B8B8.
+Remove the calendar icon next to the effective date. Icons should appear systematically or not at all — one orphan icon draws the wrong attention.
+Effective date stays bold (weight 500), primary text color.
+Use the · middot as the only separator throughout the metadata row. No commas.
+Format: August 1, 2026 · John Robinson · Arizona Benefits Group
+Bump "Arizona Benefits Group" from near-invisible gray to --color-text-secondary (around #4A4A4A). Still muted, but readable.
+
+Button color.
+
+Drop charcoal #1A1A1A. Too harsh.
+Primary buttons across the app: a softer dark — #2D3142 (slate) or the brand's existing primary if defined. Should feel confident, not aggressive.
+Push to Sold lives in the top-right with Export next to it as a ghost button. Two buttons grouped, not one orphan.
+
+Typography — Inter everywhere.
+
+Audit every text element on the page. Confirm font-family: 'Inter', sans-serif applies globally.
+The header, hero, and plan preview card currently render in different fonts. Likely cause: nested components inheriting from a parent stylesheet that overrides the base. Find the override and remove it.
+Apply Inter at weights 400 (regular) and 500 (medium). No 600 or 700.
+
+Replace the animated preview with a static comparison.
+
+Remove the rotating/animated carrier carousel entirely.
+Replace with a static 3-row sample comparison showing three real carriers with monograms (AE Aetna, BC BCBS, UH UnitedHealthcare).
+One row visibly highlighted as the AI pick with a small "AI pick" pill and a subtle tinted background.
+Below the table: one line of plain text — AI: Aetna DPPO saves $4.4K/yr — no pill, no background, just the sentence in --color-text-secondary.
+Label the whole card "Sample analysis" in the top-left at 11px tracked uppercase. Not "Live preview" — this is illustrative, not real-time.
+
+Below the fold empty state.
+
+The plan cards showing "No pricing" with an empty circle and a partial "ADD DENTAL QUOTE" card need fixing. Either:
+
+Hide them entirely until the user uploads (the hero card is enough), or
+Show them as fully styled empty states with clear "+ Add quote" prompts — not the half-rendered state currently showing.
+
+
+Pick one. The current state looks like a broken render.

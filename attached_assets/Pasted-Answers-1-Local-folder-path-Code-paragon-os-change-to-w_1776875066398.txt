@@ -1,0 +1,56 @@
+Answers:
+
+1. Local folder path: ~/Code/paragon-os
+   (change to wherever you keep projects — ~/Developer/paragon-os 
+   if you prefer Apple's convention, or whatever matches your setup)
+
+2. Keep all 3 apps as-is. Don't delete anything during migration:
+   - paragon — keep
+   - api-server — keep
+   - mockup-sandbox — keep (I'll triage later once I'm running locally)
+
+3. Yes, push to GitHub. Private repo under my account. Suggested 
+   repo name: paragon-os. My GitHub username is: [YOUR USERNAME HERE]
+
+Revised execution plan — do these in order and stop for my approval 
+at each checkpoint:
+
+STEP 1 — Pre-push review (stop here for approval):
+Before pushing to GitHub, show me:
+a) The .gitignore you plan to use
+b) A one-paragraph README.md draft
+c) A list of every Replit-specific file you'll exclude or modify 
+   (.replit, any REPLIT_* env var references in code, the 
+   postBuild pnpm store prune, the 23828->3000 port mapping, etc.)
+d) Confirmation that no secrets are about to be committed — 
+   scan the codebase for hardcoded API keys, database URLs, or 
+   Clerk secrets that should be in .env instead
+Do not push until I approve.
+
+STEP 2 — Database export:
+Before I leave Replit, dump the Postgres database:
+- Run pg_dump against the current DATABASE_URL
+- Save the output as db-backup-[date].sql in the repo root 
+  (add this filename pattern to .gitignore — never commit dumps)
+- Also document the schema: identify the ORM (Drizzle/Prisma/raw?), 
+  list the tables, and write this into docs/database.md
+
+STEP 3 — Env var audit:
+Generate .env.example with all 16 vars listed, names only. 
+For each REPLIT_* var, find where it's referenced in the code 
+and flag what needs to change for a non-Replit environment. 
+Don't fix these yet — just list them so I can review.
+
+STEP 4 — Push to GitHub:
+After I approve Steps 1-3, create the private GitHub repo 
+(paragon-os) under my account, commit everything, and push. 
+Give me the exact clone command to run locally.
+
+STEP 5 — STOP.
+Once pushed, stop working inside Replit. I'll clone the repo 
+to my local machine and run Claude Code there for the rest of 
+the migration. Do not continue with local dev setup, Postgres 
+setup, or documentation from inside Replit — that work happens 
+on my local machine after I clone.
+
+Start with Step 1.

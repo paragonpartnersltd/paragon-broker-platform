@@ -1,0 +1,55 @@
+ Local folder path: ~/Code/paragon-os  
+   (adjust to wherever you keep projects — pick what matches your setup)
+
+2. Keep all three apps for now:
+   - artifacts/paragon — main product, keep
+   - artifacts/api-server — keep, likely required by paragon
+   - artifacts/mockup-sandbox — keep as-is, I'll triage later
+   Don't delete anything during migration.
+
+3. Yes, push to GitHub. Private repo under my account. Do this BEFORE 
+   I clone locally so GitHub is the source of truth and I have a backup 
+   if local setup goes sideways.
+
+Revised plan based on what you found:
+
+This is bigger than the original prompt assumed. It's a pnpm monorepo 
+with Postgres, Clerk auth, and a Node API server — not the single-file 
+HTML app. So:
+
+a) Forget the Netlify deployment preservation step. There is no 
+   netlify.toml here. This app deploys via Replit's app deployment 
+   target. I'll need to pick a new host later (probably Vercel, Railway, 
+   or Fly.io given the Postgres dependency). DO NOT set up a new 
+   deployment during this migration — just get local dev working first.
+
+b) Database migration is now a real concern. Before we do anything:
+   - Identify the ORM/migration tool in use (Drizzle? Prisma? 
+     raw SQL? check artifacts/paragon and artifacts/api-server)
+   - Document the schema
+   - Export the current Replit Postgres data as a dump
+   - Plan to run Postgres locally via Docker for development
+   Flag if any of this is non-trivial.
+
+c) Secrets handling: generate a proper .env.example with all 16 vars 
+   listed (names only, no values). I'll populate .env locally. 
+   Flag the REPLIT_* and REPL_ID vars — those are Replit-specific 
+   and some may need replacing or removing for a non-Replit environment.
+
+d) Clerk auth will keep working as long as the keys are in .env 
+   locally — Clerk doesn't care where the app runs. Confirm this is 
+   true for my setup.
+
+e) Before you push to GitHub, show me:
+   - The proposed .gitignore
+   - The proposed README.md outline
+   - A list of any files you plan to delete or restructure
+   I want to review before the first commit, not after.
+
+Start by:
+1. Push to a new private GitHub repo under my account
+2. Give me the clone command
+3. Wait for me to confirm I've cloned it locally before continuing
+
+Ask me for: my GitHub username, and what to name the repo 
+(suggest: paragon-os).

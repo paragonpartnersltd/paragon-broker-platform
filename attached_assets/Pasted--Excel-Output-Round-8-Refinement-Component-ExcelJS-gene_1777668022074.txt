@@ -1,0 +1,60 @@
+# Excel Output — Round 8 Refinement
+
+**Component:** ExcelJS-generated spreadsheet output from Plan Analysis feature (Paragon OS)
+**Reference file:** Summary tab (current build)
+**Context:** A thin white horizontal strip is appearing between the bottom of the masthead and the top of the first section header band on the Summary tab, creating an unintended visual gap.
+
+---
+
+## Priority 1 — Remove the whitespace gap between the masthead and the section header
+
+**Problem:** On the Summary tab, there is a narrow white row sitting between the masthead's metadata row ("Effective: June 1, 2026 · Broker: Darren Griffith, Acrisure · Prepared by: Patrick Hart") and the "ANNUAL PREMIUM BY COVERAGE LINE" section header band. This creates a visual break in what should read as a continuous header zone.
+
+**Fix:**
+- Identify the empty row sitting between the masthead and the first section header
+- Remove it from the export logic — there should be no spacer row between the masthead and the first section header band
+- The dark navy masthead should transition directly into the dark navy section header band with no whitespace in between, OR with the section header band placed directly under the masthead with the column header row (Coverage Line / Current/Renewal / Alternative 1 / etc.) following it
+- Audit the row ordering at the top of the Summary tab to ensure the structure is clean:
+
+**Correct row order for Summary tab top:**
+1. Masthead row 1 — Title (full-width dark navy)
+2. Masthead row 2 — Metadata (full-width dark navy)
+3. Section header band — "ANNUAL PREMIUM BY COVERAGE LINE" (full-width dark navy)
+4. Column header row — "Coverage Line" / "Current / Renewal" / "Alternative 1" / etc.
+5. Data rows — coverage line breakdowns
+6. ...
+
+No blank/empty rows should exist between any of these elements. The transitions between rows should rely entirely on the differing background fills (navy → navy → navy → light row) for visual structure.
+
+---
+
+## Priority 2 — General audit for any other unintended whitespace gaps
+
+While addressing the masthead-to-section-header issue on the Summary tab, do a full pass across all tabs (Medical, Dental, Vision, Basic Life AD&D, STD, LTD, etc.) to check for any similar unintended whitespace gaps:
+
+**Things to check:**
+- Between masthead and the carrier logo row on coverage line tabs
+- Between the carrier logo row and the carrier sub-label row
+- Between the carrier sub-label row and the first section header band (CARRIER INFO)
+- Between section header bands and their associated data rows
+- Between the last data row of one section and the next section header band
+- Between the last data row and the footer
+
+**The principle:** Every row in the spreadsheet should serve a content purpose. Spacer/blank rows used purely for visual separation should be replaced with proper cell padding within rows, OR removed entirely if the differing background fills already provide adequate visual structure.
+
+---
+
+## Why This Matters
+
+The white gap between the masthead and the section header band makes the masthead feel disconnected from the rest of the document. A polished financial deliverable should read as a single continuous design, with structure communicated through fills and spacing within rows — not through stray empty rows that create visual fragments.
+
+Once this is cleaned up on the Summary tab and any other tabs where similar gaps exist, the deliverable should feel like one unified document from top to bottom.
+
+---
+
+## Suggested Build Order
+
+1. Fix the immediate masthead-to-section-header gap on the Summary tab (Priority 1) — quick fix, single row removal
+2. Audit all other tabs for similar gaps (Priority 2) — sweep pass to ensure consistency across the workbook
+
+After this round, no unintended whitespace should exist anywhere in the workbook.

@@ -1,0 +1,62 @@
+Redesign Plan Analysis with a minimalist, broker-first approach. Reference apps: Linear, Mercury, Stripe Dashboard, Notion. The current page has too many containers, inconsistent spacing, and 8+ greens. Strip it down.
+Spacing system. Adopt a strict 4px scale: 4, 8, 12, 16, 24, 32, 48, 64. Every margin and padding must use a value from this scale. No ad-hoc values. Vertical rhythm between sections is 32px; between elements within a section is 16px; within a tight cluster is 8px.
+Page structure — three zones only.
+Zone 1: Identity strip (no card, no border, just text on the page background):
+
+Breadcrumb: Renewals / Neurology and Sleep Medicine
+H1 title with inline draft pill
+One line of metadata: effective date · broker
+Right-aligned: Export (ghost button) + Push to Sold (primary, charcoal #1A1A1A, not green)
+32px below: a hairline divider
+
+Zone 2: The Answer — the ONLY card on the page:
+
+White background, 1px border, 12px radius, 24px padding
+Left: hero stat −$3,099/yr in 32px medium, with 49% reduction as a small green pill next to it (not parenthetical). Below in small gray: "vs. current Delta Dental"
+Right: three reasoning bullets, neutral gray bullet dots (no colored icons), each one sentence, each covering a different dimension (savings, stability, risk)
+Footer of card: tiny right-aligned "Updated 5/14 · Regenerate" link
+That's it. No top stripe. No X button. No "AI Recommended" pill (move that to a small AI tag next to "Updated").
+
+Zone 3: Plan comparison — no card wrapper, plans float on the page background:
+
+Sticky toolbar at the top of this zone, 48px tall, hairline border-bottom only (no full container):
+
+Left: segmented filter (Dental | Vision | +) with proper active state
+Right: Upload (ghost) | Summary/Matrix toggle
+
+
+Section labels ("Dental Plan 1") left-aligned, 13px, uppercase, gray. Sit 16px above the cards.
+Plan cards: white, 1px border, 12px radius, 16px padding. No "View Details" button — entire card is clickable. Trash icon hidden until hover.
+The recommended plan: 2px green border + small "Recommended" pill top-left corner overlapping the border.
+Empty plan slot: animated carousel cycling through available carriers (BCBS, UHC, Aetna, Cigna, Principal, Guardian) at 2.5s intervals with monogram + price fade transitions. Click to pin. Pauses on hover. Stops permanently after first user interaction. Respects prefers-reduced-motion: reduce (shows static "+ Add quote" instead).
+
+Color rules.
+
+Push to Sold button: charcoal #1A1A1A, not green
+Green appears in exactly 3 places: the savings figure, the recommendation pill, and the recommended plan's border
+Bullet icons: remove. Use neutral dots or no markers at all.
+Carrier logos as-is (Delta's green is incidental, fine)
+No green stripe at the top of the recommendation card — delete it
+
+Typography.
+
+3 sizes only: 13px (meta/labels), 15px (body), 22px (H1)
+Hero stat is the exception at 32px
+2 weights: 400 regular, 500 medium. No 600+, no italics.
+Sentence case everywhere. Section labels can be UPPERCASE 11px tracked.
+
+Removed elements.
+
+X close button on recommendation card
+Floating "Better/Worse" legend — replace with inline delta indicators on each plan card (↓ $972 in green next to the price on the alternative card)
+"View Details" buttons on plan cards (whole card is the target)
+Trash icons visible at rest (show on hover only)
+"Plan Analysis" pill in the header
+The thick green top stripe on the recommendation card
+
+Microinteractions.
+
+Every interactive element: 150ms ease hover transition
+Plan cards: subtle border darkening + 1px lift on hover
+Filter pills: filled background on active, ghost on inactive, light gray on hover
+Empty-slot carousel: 400ms crossfade between carriers, no slide motion

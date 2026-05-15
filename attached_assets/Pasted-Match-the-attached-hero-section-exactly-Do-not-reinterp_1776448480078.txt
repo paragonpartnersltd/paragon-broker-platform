@@ -1,0 +1,83 @@
+Match the attached hero section **exactly**. Do not reinterpret the layout, spacing, or background treatment.
+
+## Hero section requirements — exact match
+
+Recreate this recommendation hero exactly as shown:
+
+### Overall container
+
+* Large horizontal card
+* Very light mint / soft green tinted background
+* Subtle border
+* Large rounded corners
+* Premium SaaS look, lots of whitespace
+* Two-column layout:
+
+  * Left = recommendation summary
+  * Right = “Why We Recommend It”
+
+### Left side
+
+Include exactly:
+
+* Small green pill badge: `RECOMMENDED`
+* Large bold carrier name: `Principal Life Insurance Company`
+* Large price line: `$42,112 / year`
+* Savings line underneath in green:
+
+  * green down arrow icon
+  * `$10,000 (26%) less than Guardian`
+* Two buttons side by side:
+
+  * Filled purple button: `View Why This Wins`
+  * White button with subtle purple border: `Compare All Plans`
+
+### Critical background shape
+
+Behind the left recommendation area, include the **same soft angled green translucent shape**:
+
+* It should look like a large, low-opacity geometric wedge / arrow shape
+* Angled right edge
+* Very subtle
+* Integrated into the hero background, not a separate object
+* It should visually point toward the right-side recommendation reasons
+* Use very low contrast so it feels elegant, not decorative
+* This shape is important and must be included
+
+### Divider
+
+* Thin subtle vertical divider between left and right sections
+* Generous spacing around it
+
+### Right side
+
+Heading:
+
+* `WHY WE RECOMMEND IT`
+* Small uppercase
+* Purple text
+
+Show exactly 4 rows with soft mint circular icons:
+
+1. Lowest annual cost with comparable benefits
+2. PPO network with strong provider access
+3. 12-month rate guarantee adds stability
+4. Clean claims and install history with this carrier
+
+### Visual style requirements
+
+* Use Inter font
+* Calm spacing
+* No extra text
+* No dense paragraphs
+* No extra bullets beyond the 4 shown
+* No harsh green backgrounds
+* No generic dashboard card styling
+* This must feel polished, premium, and nearly pixel-matched to the attached mockup
+
+### Important
+
+Do not redesign this section.
+Do not simplify it.
+Do not replace the angled translucent green shape with a plain rectangle or gradient blob.
+The left-side translucent geometric arrow/wedge shape must be present.

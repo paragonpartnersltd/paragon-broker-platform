@@ -1,0 +1,36 @@
+Fixes for Plan Analysis page v2. The previous pass implemented some structural improvements but reintroduced visual noise. Address these specifically:
+1. Color discipline — single source of truth for green.
+Define exactly two semantic uses for green and remove it everywhere else:
+
+--color-success for positive financial deltas (savings figure, "−$3,099", green down-arrows on improved benefits)
+--color-recommended for the recommendation accent (the AI Recommended pill, and a 2px border on the recommended plan card — nothing else)
+
+Change the Push to Sold button to the brand primary (charcoal/navy, not green). Change bullet icons in "Why we recommend it" to neutral gray (--color-text-secondary). Remove the thick green stripe at the top of the recommendation card — the pill inside already does that job. Carrier logos render as-is (Delta Dental's brand is green and that's fine — but it should be the only incidental green on the page).
+2. Real interaction states on all controls.
+
+Dental/Vision/+More pills: hover state (background lightens), active state (filled background + bold text). The currently-selected filter must look obviously selected — not the same as the others.
+Summary/Matrix toggle: use a real segmented control where the active option has a filled background and the inactive option is muted text. Right now they look identical.
+All buttons need hover (subtle background) and focus rings.
+
+3. Group related controls into clear regions.
+Wrap the toolbar (filter pills on left, Upload + Summary/Matrix on right) in a single bordered container. Add a vertical divider between the filter cluster and the action cluster. Right now they float independently and read as unrelated.
+4. Kill the duplicate content for real this time.
+The recommendation headline ("Strong recommendation to move both dental plans to Delta Dental") and Why-We-Recommend-It bullet #1 are word-for-word identical. Pick one. The hero stat (−$3,099) + headline is the summary; the three bullets must each cover a different dimension (savings detail, vision plan rationale, risk/watch-out). No repetition.
+5. Plan card fixes.
+
+Replace the second Delta Dental logo with a clear visual differentiator — either move the plan type pill (VPPO/PPO) above the logo as the primary identifier, or add a colored left border that ties to the plan tier.
+The "Add Dental Plan" empty slot should be visually quieter: 50% opacity, dashed border at 1px (not 2px), no minimum height matching the real cards — it can be ~60% the height of a real card.
+The recommended plan needs a 2px green border AND a "Recommended" badge floating on the top-left edge, identical to the recommendation card pattern. Right now there's no visual link between the recommendation and which actual plan it refers to.
+Reduce card vertical padding — they're stretching unnecessarily tall.
+
+6. Remove these elements:
+
+The X close button on the recommendation card (why would a user dismiss it?)
+The orphan "vs. Current Plan: Better/Worse" legend near Dental Plan 2 — either integrate the better/worse indicators directly into each plan card, or remove the legend entirely.
+
+7. Left-align section headers.
+"Dental Plan 1" and "Dental Plan 2" must be left-aligned with the card grid, not centered. This is a SaaS interface, not a slide deck.
+8. Tighten the recommendation card layout.
+The left column (hero stat) takes ~35% of the width but only uses the top third of the available vertical space. Either expand the hero (add a tiny sparkline or a "vs. last year" comparison underneath) or narrow the left column to 25% and let the bullets breathe.
+9. Resolve the math.
+v1 said "31%" reduction. v2 shows "(49%)". Pick one and make sure it matches the bullet copy. If the percentage is computed live, log the inputs so this isn't ambiguous.

@@ -1,0 +1,84 @@
+# Excel Output — Round 5 Refinements
+
+**Component:** ExcelJS-generated spreadsheet output from Plan Analysis feature (Paragon OS)
+**Reference file:** Arizona Baptist — Plan Analysis (Short-Term Disability tab, current build)
+**Context:** Round 4 cleaned up the carrier column header colors. Three remaining issues need addressing in this round.
+
+---
+
+## Priority 1 — Three Specific Fixes
+
+### 1.1 Remove the inconsistent blue tint on % vs Current and $ vs Current rows in the Renewal column
+
+**Problem:** Looking at the Renewal sub-column (column C), the cells in the "% vs Current" and "$ vs Current" rows display "No change" in a light blue color that's different from the rest of the column treatment. This blue creates an inconsistent visual signal — these cells are treated differently from every other "No change" or em-dash cell in the spreadsheet.
+
+**Fix:**
+- Apply the same neutral light gray treatment to "No change" text in the Renewal column that's used for em-dashes elsewhere in the spreadsheet
+- The "No change" string should render in light gray (~50% opacity) italic text, consistent with how empty/null cells are treated everywhere else
+- No special blue color, no different weight — just a quiet "this value is unchanged" signal that doesn't compete with the actual data
+
+### 1.2 Apply consistent zebra striping across ALL columns
+
+**Problem:** The light blue / white alternating row pattern (zebra striping) is applied inconsistently. Some columns have the alternating pattern; some columns appear to have flat white backgrounds; and the recommended Alternative 3 column has its green tint overriding any zebra pattern entirely. This inconsistency makes horizontal scanning across rows harder and creates a fragmented visual appearance.
+
+**Fix:**
+- Apply uniform zebra striping across EVERY column in the data zone, including:
+  - Column A (row labels)
+  - Current and Renewal sub-columns
+  - All Alternative columns (1, 2, 3, 4, etc.)
+- Pattern: alternate white and very-light-blue rows (suggested: white = #FFFFFF, light blue = #F4F8FC or similar at ~3-5% opacity)
+- The striping should be consistent across the entire row width — when a row is "light blue," ALL cells in that row across all columns are light blue; when a row is "white," ALL cells in that row across all columns are white
+- For the recommended Alternative column (currently Alt 3 with green tint): the green recommendation tint should be applied AS A LAYER ON TOP OF the zebra pattern, not as a replacement for it. Use a slightly darker green for "light blue" rows and a slightly lighter green for "white" rows, so the zebra pattern still reads through. Alternative approach: use a single subtle green tint and rely on the left accent border + "★ Rec." badge to signal recommendation, dropping the cell-level green tint entirely
+- The result: when scanning horizontally across any single row, the eye stays on one continuous color band uninterrupted by column-level color changes
+
+### 1.3 Remove the hard border line under the Annual Premium row
+
+**Problem:** A solid horizontal line appears under the Annual Premium row (above the % vs Current row), creating a hard visual break that doesn't match the rest of the spreadsheet's clean treatment. There's no equivalent hard border anywhere else in the document — section dividers are handled with the dark navy header rows, not with horizontal rule lines.
+
+**Fix:**
+- Remove the border programmatically. Look for any explicit `border` property being set on the Annual Premium row (likely `border: { bottom: { style: 'thin', ... } }`) and remove it
+- Also check the % vs Current row for any explicit `border: { top: ... }` property and remove that too
+- The visual rhythm between Annual Premium and the comparison rows below should be the same as the rhythm between any other adjacent rows in the Premium Summary section — just standard cell spacing with the zebra striping providing visual separation
+- If a clearer break between "premium values" and "comparison metrics" is desired within the Premium Summary section, achieve it through subtle background tinting on the % vs Current and $ vs Current rows (slightly darker than the rest of the section), NOT through a border line
+
+---
+
+## Why This Matters
+
+The cumulative effect of these three fixes is removing the last visual noise from the spreadsheet. Right now the eye gets caught on:
+- The blue "No change" text (different from gray em-dashes elsewhere)
+- The fragmented zebra striping (some columns have it, some don't, some have green tint instead)
+- The hard border under Annual Premium (creates a visual break that nothing else in the document uses)
+
+Each one is small. Together they prevent the spreadsheet from feeling fully polished. After these fixes, the document should read as a single unified design with consistent visual rules throughout.
+
+---
+
+## What's Working — Don't Touch
+
+- Carrier column headers cleaned up (no more colored Alternative 1/2/3/4 pills) — exactly what we wanted
+- "Alternative 3 ★ Rec." treatment with the small green star + Rec. badge — clean and clear, this is the right way to signal recommendation in the header
+- Green left accent border on the recommended column — works perfectly
+- Masthead, footer, section headers, logos, sizing — all dialed in
+- Premium Summary with green negative deltas and comparison values — strong
+- "Wkly Benefit Volume" section and the surrounding row treatments — clean
+
+---
+
+## Suggested Build Order
+
+1. **First:** 1.3 (remove the border under Annual Premium) — single property change, immediate visual cleanup
+2. **Second:** 1.1 (fix the blue "No change" text to match em-dash treatment) — single style change
+3. **Third:** 1.2 (uniform zebra striping across all columns) — slightly more involved because it requires reconciling the zebra pattern with the recommendation tint, but it's the highest-impact change for visual coherence
+
+---
+
+## Open Question for the Agent
+
+For the recommended column (currently Alt 3), there are two viable approaches to making the zebra striping work with the recommendation signaling:
+
+**Option A (preferred):** Layer the green tint on top of the zebra pattern, using two slightly different shades of green that mirror the zebra pattern (one for "white" rows, a touch darker for "light blue" rows). This keeps both signals intact.
+
+**Option B:** Drop the cell-level green tint entirely from the recommended column. Rely exclusively on the green left accent border and the "★ Rec." badge in the column header to signal recommendation. The data cells in the recommended column then follow the same zebra pattern as every other column.
+
+Option B is visually cleaner and is probably the right choice — the recommendation signal is already strong enough without the cell tint, and removing it makes the entire data zone feel more uniform. But test both and pick whichever reads more clearly.

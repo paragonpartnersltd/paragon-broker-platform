@@ -1,0 +1,192 @@
+1. Title & Problem
+Title: Rep.lit – Control Tower for Benefits Distribution
+
+Problem:
+Our data about how business is marketed, sold, and paid is fragmented across three categories of tools:
+
+ThreeFlow (benefits placement system) holds RFPs, quotes, and placement outcomes between brokers and carriers.
+
+Plansight (RFP & renewal platform) holds broker‑centric RFP workflows, quote comparisons, and client decisions.
+
+Carrier Connect AI automates carrier portal logins and produces structured commissions, renewals, and book‑of‑business data.
+
+Today, our dashboard is a good start but is not yet a true control tower that reconciles these streams into one model of performance, profitability, and risk.
+
+2. Goals
+Create a single analytics model that ties together:
+RFP → quotes → final decision → in‑force policy → commissions and renewals.
+
+Give executives, ops, and reps live visibility into: growth, profitability, persistency, carrier performance, and rep productivity.
+
+Detect and surface data issues and operational exceptions (missing commissions, misaligned renewals, slow carriers, at‑risk blocks).
+
+Keep Rep.lit “read‑only + brains” relative to core systems: we observe and reason over ThreeFlow, Plansight, Carrier Connect AI, AMS/CRM, not replace them.
+
+Non‑Goals
+
+Rep.lit does not become an RFP system, spreadsheet/comparison tool, or commission engine.
+
+Rep.lit does not log into carrier portals or manage placements directly (that’s ThreeFlow, Plansight, Carrier Connect AI).
+
+3. Data Sources & Contracts
+3.1 ThreeFlow – Benefits Placement System
+Purpose: shared workspace where brokers, carriers, and GAs manage quoting, analysis, negotiation, and placement.
+
+Key data to ingest:
+
+Case header: case ID, employer, segment, effective date, LOBs.
+
+RFP events: RFP created date, lines marketed, census indicators.
+
+Quotes: carrier, plan, rates, discounts, quote date/time.
+
+Placement outcome: won/lost, winning carrier, final plan, effective date, reason codes.
+
+Operational: carrier response times, number of quote revisions, flags/exceptions.
+
+From ThreeFlow Connect / Insights: structured export of placements and performance metrics where available.
+
+Integration assumption: via exports or APIs (ThreeFlow Connect) keyed on case IDs and carrier/employer identifiers.
+
+3.2 Plansight – RFP & Renewal Cockpit
+Purpose: end‑to‑end RFP and renewal platform that standardizes RFP creation, distribution, response tracking, and comparisons; saves ~8–10 hours per employer renewal.
+
+Key data to ingest:
+
+RFPs: ID, employer, LOBs, current vs renewal plan designs.
+
+Carrier invites & responses: who was invited, who responded, who declined.
+
+Comparison outputs: final recommended options, scenarios, rate and benefit deltas vs current.
+
+Decision metadata: selected option, rationale/notes where available.
+
+Timeline: RFP creation to carrier responses to client decision.
+
+Integration assumption: exports (CSV/Excel) or API providing RFP, quote, and decision data; all ideally linkable to the same group/case ID and carrier IDs as ThreeFlow.
+
+3.3 Carrier Connect AI – Carrier Portal Automation
+Purpose: automates carrier portal tasks (commission statement, renewal, book‑of‑business downloads) and converts them into AMS‑ready formats.
+
+Key data to ingest (from their outputs, not directly from portals):
+
+Commission statements:
+
+Carrier, policy/group ID, LOB, period, gross commission, adjustments.
+
+Renewal statements:
+
+Carrier, group ID, effective date, new rates, mapped to existing policies.
+
+Book‑of‑business snapshots:
+
+In‑force groups, premium, LOBs, carrier, effective/termination dates.
+
+Bank reconciliation (if enabled):
+
+Deposits, mapped to statement lines, variance flags.
+
+Integration assumption: via structured file drops/API into Rep.lit (they already integrate to AMS, cloud storage, and banks).
+
+4. Target Metrics & Analytics
+Rep.lit should compute these on top of the joined model.
+
+4.1 Volume & Funnel
+RFPs, quotes received, finalists, sold cases, in‑force cases.
+
+Conversion rates:
+
+RFP → quote, quote → finalist, finalist → sold, sold → in‑force.
+
+Time metrics:
+
+Days from RFP to first quote, first quote to decision, decision to first commission payment.
+
+4.2 Financial
+Written premium and in‑force premium (by carrier, LOB, segment).
+
+Gross commissions, overrides, net revenue, margin per case.
+
+Revenue by rep, team, GA, office, region.
+
+4.3 Persistency & Retention
+12/24/36‑month retention: case count and premium by carrier/LOB/segment.
+
+Churn and downgrade/upgrade patterns by carrier and product.
+
+4.4 Carrier & Partner Performance
+Carrier response times and SLA adherence (from ThreeFlow/Plansight timelines).
+
+Quote quality (completeness/number of iterations).
+
+Win rates by carrier vs segment and average discount or rate movement.
+
+Persistency and profitability by carrier, compared against compensation terms.
+
+4.5 Data Quality & Reconciliation
+Cases marked “sold” without corresponding commission statements after X days.
+
+Commission statements without a matched case.
+
+Renewals where rate changes don’t match recorded expectations.
+
+“Feed health” scores by source (ThreeFlow, Plansight, Carrier Connect AI, AMS).
+
+5. UX & Dashboard Requirements
+We already have a dashboard; evolve it toward these views.
+
+5.1 Executive / Ops Dashboard
+Top cards: premium, commissions, margin, growth vs prior period.
+
+Funnel view from RFP → in‑force with conversion and timing.
+
+Carrier leaderboard: volume, win rate, response time, persistency, profitability.
+
+Trend charts by LOB, segment, and region.
+
+5.2 Sales / Rep Dashboard
+Personal book: in‑force groups, carriers, upcoming renewals, risk signals.
+
+Pipeline: live RFPs with probability (based on historical patterns).
+
+Personal scorecard: production, win rate, mix of business vs team benchmarks.
+
+5.3 Carrier / Partner Dashboard
+For each carrier:
+
+RFPs invited vs responded, win rate, average response time.
+
+In‑force premium, commissions, persistency, profit per case.
+
+Trend of renewals and rate actions over time.
+
+Cross‑cutting UX principles
+
+Everything is filterable (carrier, LOB, rep, GA, office, region, segment, date range).
+
+From any metric, you can drill down to the underlying cases.
+
+Clear separation between “facts from systems” and “Rep.lit‑calculated metrics.”
+
+6. Behaviors & Architecture Expectations
+Unification layer
+
+Build a canonical “Case” object that links IDs across ThreeFlow, Plansight, Carrier Connect AI, AMS/CRM.
+
+Store source IDs to allow drill‑back to original systems.
+
+Reconciliation & exception surfacing
+
+Scheduled jobs to match cases to commission and renewal data.
+
+Exception queues for missing or mismatched data (with simple status tracking).
+
+Extensibility for next‑best‑action
+
+Structure the model so we can later add rules/ML that ask and answer:
+
+Which renewals are mispriced or at‑risk?
+
+Which carriers are under‑penetrated in certain segments?
+
+Which reps need coaching on certain carriers or lines?

@@ -1,0 +1,202 @@
+Redesign my existing web app screen to match this exact UI direction: calm, premium, spacious, modern SaaS, and broker-facing. The current screen is for an employee benefits GA plan analysis tool called Paragon. I want the result to feel nearly identical in layout, spacing, hierarchy, and polish to the provided mockup.
+
+Overall design goals
+Clean, calm, uncluttered interface
+Premium SaaS look with soft shadows, rounded cards, light neutral background
+Spacious layout with strong visual hierarchy
+Feels operational, polished, and high-trust
+Less portal-like, more like a modern decision-support product
+White / very light gray canvas with subtle cool-gray borders
+Accent colors should be primarily:
+Paragon purple / indigo for primary actions and active states
+Soft green for “recommended” / positive savings states
+Minimal red only for worse-than-best pricing deltas
+Typography should be clean, modern, highly legible, similar to Inter/SF Pro
+Avoid visual clutter, dense dividers, noisy iconography, or excessive color usage
+Page / screen being redesigned
+
+This screen is a Plan Analysis page for comparing ancillary insurance quotes.
+
+Existing structure to preserve conceptually
+Left sidebar navigation
+Top page header with case / group info
+Coverage category switching (Dental, Vision, Life, etc.)
+Multiple carrier comparison cards
+Plan detail panel / side drawer
+Top-level actions like AI recommendation, export, upload, and push to sold
+Exact target layout
+
+Build the page with this structure:
+
+1. Left sidebar
+Fixed vertical sidebar on the left
+White background
+Paragon logo at top
+Nav sections with muted gray labels like OVERVIEW, OPERATIONS, AGENCY
+Each nav item should have a minimal line icon and label
+Active item: “Plan Analysis”
+subtle lavender / light purple pill background
+icon and text darker than inactive items
+Bottom-left profile block with user avatar circle, name, and title
+2. Top page header
+
+At top of main content:
+
+Large title: “Arizona Baptist — Ancillary Analysis”
+Smaller muted metadata line under title: “Effective Jun 1, 2026 • 4 Plans Compared”
+Top-right action row with:
+Primary purple button: “AI Recommendation”
+Primary green button: “Push to Sold”
+Secondary white button: “Export” with dropdown chevron
+Icon-only upload/share button on far right
+Buttons should be rounded, medium height, clean, and evenly spaced
+3. Hero recommendation panel
+
+Directly below header, add a large horizontal hero card with soft green-tinted background and rounded corners.
+
+Left side of hero
+Small pill label: “RECOMMENDED”
+Large carrier name: “Principal Life Insurance Company”
+Very large annual premium: “$42,112 / year”
+Green savings line below: “↓ $10,000 (26%) less than Guardian”
+Two buttons:
+Filled purple: “View Why This Wins”
+White outlined: “Compare All Plans”
+Right side of hero
+Vertical divider
+Heading in purple: “WHY WE RECOMMEND IT”
+Four short benefit bullets with soft circular icons:
+Lowest annual cost with comparable benefits
+PPO network with strong provider access
+12-month rate guarantee adds stability
+Clean claims and install history with this carrier
+
+The hero should feel airy and highly legible, with generous horizontal padding.
+
+4. Coverage filter row
+
+Below hero:
+
+Left-aligned label: “Coverage:”
+Horizontal pill tabs:
+Life (active in purple)
+Dental
+Vision
+Basic AD&D
+Short-Term Disability
+Long-Term Disability
+
+
+More
+Tabs should be rounded pills, light gray when inactive, purple when active
+On right side of this row show small muted label: “4 Plans”
+5. Comparison card grid
+
+Below filters, show 4 comparison cards in a single row.
+
+Card style
+White cards with subtle border, soft shadow, large radius
+Plenty of padding
+Clean spacing
+Minimal clutter
+Make first card visually selected / highlighted with a green outline or subtle green emphasis
+Card 1: Principal
+Top badge: “BEST VALUE”
+Carrier logo area
+Network: PPO
+Price: $42,112 / year in large text
+Green sub-badge or label: “Lowest Cost”
+Divider
+Summary fields:
+Deductible: $50 / $150
+Annual Max: $1,500
+Bottom button: “View Details” (purple filled)
+Card 2: Guardian
+Logo
+Network: PPO
+Price: $52,991 / year
+Red text: “26% more than best”
+Divider
+Deductible: $50 / $150
+Annual Max: $1,500
+Bottom button: outlined / secondary “View Details”
+Card 3: BlueCross BlueShield of Arizona
+Logo
+Network: DPPO
+Price: $52,509 / year
+Red text: “25% more than best”
+Divider
+Deductible: $50 / $150
+Annual Max: $1,500
+Bottom button: outlined / secondary “View Details”
+Card 4: Unum / Renewal
+Top muted pill: “RENEWAL (IN-FORCE)”
+Logo
+Network: DHMO
+Price: $41,949 / year
+Neutral muted label: “Current Plan”
+Divider
+Rate Guarantee: 24 Months
+Bottom button: outlined / secondary “View Details”
+6. Right-side plan details drawer
+
+Add a fixed details drawer on the far right.
+
+White background
+Large radius on left side or clean inset panel feel
+Close “X” at top right
+Carrier logo near top
+Green pill: “RECOMMENDED”
+Section title: “Plan Details”
+
+Then show clean key-value rows:
+
+Network — PPO
+Deductible — $50 / $150
+Annual Maximum — $1,500
+Preventive Care — 100%
+Basic Coinsurance — 100%
+Rate Guarantee — 12 Months
+
+Below that:
+
+Section label: “QUICK ACTIONS”
+Two outlined buttons:
+Replace Quote
+Add SBC
+Important UI behavior and styling requirements
+Use strong spacing and padding everywhere
+Remove dense enterprise-dashboard feeling
+Reduce visible data to the most decision-useful fields
+Prioritize hierarchy:
+Recommendation
+Price comparison
+Carrier options
+Detail panel
+All cards and panels should align cleanly on a consistent grid
+No overly dark borders
+No harsh shadows
+Use subtle elevation only
+Keep text concise and visually separated
+Use muted secondary text throughout
+Use badges and pills sparingly but elegantly
+Preserve a “broker decision cockpit” feel, not a spreadsheet feel
+Front-end implementation requirements
+Build in React with Tailwind CSS
+Use reusable components:
+Sidebar
+HeaderActions
+RecommendationHero
+CoverageTabs
+PlanCard
+PlanDetailsDrawer
+Responsive behavior:
+On narrower screens, comparison cards can wrap to 2x2
+Right-side drawer can stack below cards
+Use placeholder logo containers if actual logos are not available
+Use lucide-react icons for simple clean iconography
+Maintain pixel-clean spacing and alignment
+Match the attached mockup as closely as possible in look and feel
+Output expectations
+
+I want production-quality front-end code for this redesigned page, not just design commentary. Return a complete React component structure with Tailwind classes and realistic sample data so I can plug it into my app and refine from there.

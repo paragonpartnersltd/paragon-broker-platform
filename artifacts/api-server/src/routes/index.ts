@@ -1,0 +1,40 @@
+import { Router, type IRouter } from "express";
+import healthRouter from "./health";
+import groupsRouter from "./groups";
+import auditsRouter from "./audits";
+import findingsRouter from "./findings";
+import salesRouter from "./sales";
+import commissionsRouter from "./commissions";
+import quotesRouter from "./quotes";
+import carriersRouter from "./carriers";
+import benefitGuidesRouter from "./benefitGuides";
+import rfpRouter from "./rfp";
+import controlTowerRouter from "./controlTower";
+import auditLogsRouter from "./auditLogs";
+import profilesRouter from "./profiles";
+import benchmarksRouter from "./benchmarks";
+import timeRouter from "./time";
+import anthropicRouter from "./anthropic/index.js";
+import agenciesRouter from "./agencies";
+
+const router: IRouter = Router();
+
+router.use(healthRouter);
+router.use(groupsRouter);
+router.use(auditsRouter);
+router.use(findingsRouter);
+router.use(salesRouter);
+router.use(commissionsRouter);
+router.use(quotesRouter);
+router.use(carriersRouter);
+router.use(benefitGuidesRouter);
+router.use(rfpRouter);
+router.use(controlTowerRouter);
+router.use(auditLogsRouter);
+router.use(profilesRouter);
+router.use(benchmarksRouter);
+router.use(timeRouter);
+router.use(anthropicRouter);
+router.use(agenciesRouter);
+
+export default router;

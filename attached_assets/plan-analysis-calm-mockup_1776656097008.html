@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paragon Plan Analysis Mockup</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=general-sans@500,600,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --panel-soft: #f9fbfc;
+      --panel-accent: #eef6f5;
+      --line: #e3e8ef;
+      --text: #162130;
+      --muted: #6c7a89;
+      --faint: #9aa7b5;
+      --primary: #0f766e;
+      --primary-soft: #dff4f1;
+      --success: #2f8f5b;
+      --warn: #d97706;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --r-lg: 18px;
+      --r-md: 12px;
+      --r-sm: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #f7f9fc 0%, #f4f7fa 100%);
+      color: var(--text);
+      font-family: 'Satoshi', sans-serif;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: #fbfcfe;
+      border-right: 1px solid var(--line);
+      padding: 28px 18px;
+    }
+    .logo {
+      font-family: 'General Sans', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 30px;
+      color: #111827;
+    }
+    .logo span { color: var(--primary); }
+    .nav-group { margin-bottom: 26px; }
+    .nav-label {
+      color: var(--faint);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px 10px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .main {
+      padding: 26px;
+    }
+    .hero {
+      background: var(--panel);
+      border: 1px solid rgba(227,232,239,.9);
+      box-shadow: var(--shadow);
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+      line-height: 1.1;
+      font-family: 'General Sans', sans-serif;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .btn.soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: transparent;
+    }
+    .hero-bottom {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .upload, .insight {
+      border: 1px dashed #cfe0dc;
+      background: var(--panel-soft);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .upload h3, .insight h3 { margin: 0 0 8px; font-size: 16px; }
+    .upload p, .insight p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .upload .btn { margin-top: 14px; }
+    .insight {
+      background: linear-gradient(180deg, #eff8f6 0%, #f8fcfb 100%);
+      border-style: solid;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      background: transparent;
+      font-size: 14px;
+    }
+    .tab.active {
+      background: #fff;
+      border-color: var(--line);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15,23,42,.04);
+      font-weight: 600;
+    }
+    .toggle {
+      display: inline-flex;
+      padding: 4px;
+      background: #edf2f7;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .toggle span {
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .toggle .on {
+      background: white;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(15,23,42,.06);
+    }
+    .summary {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .summary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+    .summary-head h2 { margin: 0; font-size: 18px; }
+    .summary-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .score-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .score {
+      background: #fbfcfd;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .score .carrier { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .score .price { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+    .score .delta { font-size: 13px; margin-top: 8px; }
+    .delta.up { color: #c2410c; }
+    .delta.best { color: var(--success); }
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .plan {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .plan-top {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+      min-height: 150px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .tag.blue { background: #ecf3ff; color: #2754a6; }
+    .tag.green { background: #e9f7ef; color: #1e7a49; }
+    .tag.purple { background: #f2efff; color: #6941c6; }
+    .tag.gold { background: #fff5db; color: #b45309; }
+    .plan h3 { margin: 0 0 8px; font-size: 22px; }
+    .plan .meta { color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .plan-body { padding: 16px 18px 18px; }
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eef2f6;
+      font-size: 14px;
+    }
+    .metric:last-child { border-bottom: 0; }
+    .metric span:first-child { color: var(--muted); }
+    .metric strong {
+      font-weight: 700;
+      background: #f7fafc;
+      border: 1px solid #e9edf2;
+      padding: 6px 10px;
+      border-radius: 10px;
+      min-width: 84px;
+      text-align: center;
+    }
+    .note {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fbfa;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    @media (max-width: 1200px) {
+      .score-strip, .plans { grid-template-columns: repeat(2, 1fr); }
+      .hero-bottom { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .hero-top, .toolbar, .summary-head { flex-direction: column; align-items: stretch; }
+      .actions { justify-content: flex-start; }
+      .score-strip, .plans { grid-template-columns: 1fr; }
+      .main { padding: 16px; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo"><span>◈</span> Paragon</div>
+      <div class="nav-group">
+        <div class="nav-label">Overview</div>
+        <div class="nav-item">Dashboard</div>
+        <div class="nav-item">Groups</div>
+        <div class="nav-item">Renewals</div>
+        <div class="nav-item">RFP Management</div>
+        <div class="nav-item active">Plan Analysis</div>
+        <div class="nav-item">Benefit Guides</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Operations</div>
+        <div class="nav-item">Membership Audit</div>
+        <div class="nav-item">Commissions</div>
+        <div class="nav-item">Carrier Info</div>
+      </div>
+    </aside>
+    <main class="main">
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="eyebrow">Plan Analysis · Cleaner Workspace</div>
+            <h1>Arizona Baptist — Ancillary Matrix</h1>
+            <div class="sub">
+              <span>Effective 2026-06-01</span>
+              <span>•</span>
+              <span>Darren Griffith / Acrisure</span>
+              <span>•</span>
+              <span>Patrick Hart</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn">Export Excel</button>
+            <button class="btn">Export PDF</button>
+            <button class="btn soft">AI Recommendation</button>
+            <button class="btn primary">Push to Sold</button>
+          </div>
+        </div>
+        <div class="hero-bottom">
+          <div class="upload">
+            <h3>Upload benefits quote</h3>
+            <p>Keep import separate from plan comparison so the page feels lighter. Use this as a guided intake area for quote files, SBCs, and carrier docs.</p>
+            <button class="btn">Choose File</button>
+          </div>
+          <div class="insight">
+            <h3>AI recommendation snapshot</h3>
+            <p>Principal is currently the cleanest value match: flat annual cost, strong PPO familiarity, and lowest disruption for the current enrollment pattern.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active">Dental</button>
+          <button class="tab">Vision</button>
+          <button class="tab">Basic Life</button>
+          <button class="tab">STD</button>
+          <button class="tab">LTD</button>
+          <button class="tab">Voluntary Life</button>
+        </div>
+        <div class="toggle">
+          <span class="on">Summary</span>
+          <span>Detailed Matrix</span>
+        </div>
+      </div>
+
+      <section class="summary">
+        <div class="summary-head">
+          <div>
+            <h2>Annual premium view</h2>
+            <p>Put the pricing story in a single calm row before users scan deep plan details.</p>
+          </div>
+          <div class="sub"><span>4 proposals loaded</span><span>•</span><span>Best value highlighted</span></div>
+        </div>
+        <div class="score-strip">
+          <div class="score">
+            <div class="carrier">Renewal · In force</div>
+            <div class="price">$41,949</div>
+            <div class="delta">Baseline comparison</div>
+          </div>
+          <div class="score">
+            <div class="carrier">Guardian</div>
+            <div class="price">$52,991</div>
+            <div class="delta up">+26% annual cost</div>
+          </div>
+          <div class="score">
+            <div class="carrier">BCBS Arizona</div>
+            <div class="price">$52,509</div>
+            <div class="delta up">+25% annual cost</div>
+          </div>
+          <div class="score" style="background: #f6fbf8; border-color:#dcefe5;">
+            <div class="carrier">Principal</div>
+            <div class="price">$42,112</div>
+            <div class="delta best">Best value · near-flat renewal</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="plans">
+        <article class="plan">
+          <div class="plan-top">
+            <div class="tag blue">Proposal 1</div>
+            <h3>Unum</h3>
+            <div class="meta">DHMO · Rate guarantee 24 months</div>
+          </div>
+          <div class="plan-body">
+            <div class="metric"><span>Deductible / Individual</span><strong>$50</strong></div>
+            <div class="metric"><span>Deductible / Family</span><strong>$150</strong></div>
+            <div class="metric"><span>Annual Maximum</span><strong>$1,500</strong></div>
+            <div class="metric"><span>Preventive Coinsurance</span><strong>100%</strong></div>
+            <div class="metric"><span>Basic Coinsurance</span><strong>100%</strong></div>
+            <div class="note">Cleaner card style: fewer borders, more spacing, and clear value chips instead of busy field boxes.</div>
+          </div>
+        </article>
+
+        <article class="plan">
+          <div class="plan-top" style="background:#f8fcf9;">
+            <div class="tag green">Proposal 2</div>
+            <h3>Guardian</h3>
+            <div class="meta">PPO · DentalGuard Preferred · Rate guarantee 2 years</div>
+          </div>
+          <div class="plan-body">
+            <div class="metric"><span>Deductible / Individual</span><strong>$50</strong></div>
+            <div class="metric"><span>Deductible / Family</span><strong>$150</strong></div>
+            <div class="metric"><span>Annual Maximum</span><strong>$1,500</strong></div>
+            <div class="metric"><span>Preventive Coinsurance</span><strong>100%</strong></div>
+            <div class="metric"><span>Basic Coinsurance</span><strong>100%</strong></div>
+            <div class="note">Secondary metadata is softened so the user's eye lands on carrier, funding level, and decision-critical terms first.</div>
+          </div>
+        </article>
+
+        <article class="plan">
+          <div class="plan-top" style="background:#fbfaff;">
+            <div class="tag purple">Proposal 3</div>
+            <h3>BCBS Arizona</h3>
+            <div class="meta">DPPO · BlueDental PPO · Rate guarantee 24 months</div>
+          </div>
+          <div class="plan-body">
+            <div class="metric"><span>Deductible / Individual</span><strong>$50</strong></div>
+            <div class="metric"><span>Deductible / Family</span><strong>$150</strong></div>
+            <div class="metric"><span>Annual Maximum</span><strong>$1,500</strong></div>
+            <div class="metric"><span>Preventive Coinsurance</span><strong>100%</strong></div>
+            <div class="metric"><span>Basic Coinsurance</span><strong>100%</strong></div>
+            <div class="note">Using soft header tinting keeps plans distinguishable without letting carrier colors overpower the workspace.</div>
+          </div>
+        </article>
+
+        <article class="plan">
+          <div class="plan-top" style="background:#fffdf5;">
+            <div class="tag gold">Best value</div>
+            <h3>Principal</h3>
+            <div class="meta">PPO · Rate guarantee 12 months</div>
+          </div>
+          <div class="plan-body">
+            <div class="metric"><span>Deductible / Individual</span><strong>$50</strong></div>
+            <div class="metric"><span>Deductible / Family</span><strong>$150</strong></div>
+            <div class="metric"><span>Annual Maximum</span><strong>$1,500</strong></div>
+            <div class="metric"><span>Preventive Coinsurance</span><strong>100%</strong></div>
+            <div class="metric"><span>Basic Coinsurance</span><strong>100%</strong></div>
+            <div class="note">Only the recommended option gets a warm highlight, so emphasis feels deliberate rather than visually noisy.</div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
