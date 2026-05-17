@@ -383,6 +383,48 @@ export function normalizePlanType(raw: string | null | undefined): string {
 }
 
 /**
+ * Fields whose values represent dollar amounts.
+ * When the raw value is a pure number (with or without a $ prefix / thousands commas),
+ * normalizeFieldValue will rewrite it to a canonical "$N" or "$N,NNN" form so the
+ * export spreadsheet never shows bare "10" next to "$10" or "$10.00".
+ */
+const DOLLAR_FIELD_KEYS = new Set([
+  // Vision
+  "examCopay", "materialsCopay", "frameAllowance", "contactAllowance",
+  // Dental
+  "annualDeductibleIndividual", "annualDeductibleFamily", "annualMaximum", "orthodontiaMaximum",
+  // Medical copays / deductibles / OOP
+  "pcpCopay", "specialistCopay", "urgentCareCopay", "erCopay",
+  "rxTier1", "rxTier2", "rxTier3", "rxTier4",
+  "deductibleIndivIN", "deductibleFamilyIN", "deductibleIndivOON", "deductibleFamilyOON",
+  "oopMaxIndivIN", "oopMaxFamilyIN", "oopMaxIndivOON", "oopMaxFamilyOON",
+  // Life
+  "lifeMaximum", "adndMaximum", "guaranteedIssue",
+  "class1Maximum", "class2Maximum", "class1GI", "class2GI",
+  // STD / LTD
+  "maximumWeeklyBenefit", "maximumMonthlyBenefit",
+  // Voluntary life
+  "eeIncrement", "eeGI", "eeMaximum",
+  "spouseIncrement", "spouseGI", "spouseMaximum",
+  "childIncrement", "childGI",
+  // Voluntary accident / hospital
+  "hospitalAdmission", "hospitalDaily", "accidentalDeath",
+  "dailyBenefit", "admissionBenefit", "icuBenefit", "surgeryBenefit",
+]);
+
+/** Format a raw string as a clean dollar amount when it is a pure number (e.g. "10" or "$10.00"). */
+function tryFormatDollar(raw: string): string {
+  const trimmed = raw.trim();
+  // Only convert pure numeric values: optional $ prefix, optional thousands commas, optional 2-decimal fraction
+  if (!/^\$?[\d,]+(\.\d{1,2})?$/.test(trimmed)) return trimmed;
+  const n = parseFloat(trimmed.replace(/[$,]/g, ""));
+  if (isNaN(n)) return trimmed;
+  const whole = Math.round(n * 100) === n * 100 && n % 1 === 0;
+  const formatted = new Intl.NumberFormat("en-US").format(whole ? Math.round(n) : n);
+  return `$${formatted}`;
+}
+
+/**
  * Normalize field values that AI parsing may return in inconsistent forms.
  * Applied at display/export time so raw stored values don't need to be rewritten.
  */
@@ -395,6 +437,8 @@ export function normalizeFieldValue(key: string, val: string): string {
     if (/^100%/i.test(cleaned)) return "Covered 100%";
     return cleaned || val;
   }
+  // Normalize dollar-amount fields so "$10", "10", "$10.00" all render as "$10"
+  if (DOLLAR_FIELD_KEYS.has(key)) return tryFormatDollar(val);
   return val;
 }
 
