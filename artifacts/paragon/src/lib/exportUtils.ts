@@ -826,21 +826,22 @@ export async function exportToExcel(
   const r_dolCur = sumWs.addRow(["$ vs Current", ...dolCurrentVals]);
   styleDataRow(r_dolCur, roles, sumBestIdx, false, { deltaValues: dolCurrentVals, emphasis: true });
 
-  if (totalRenewal12 > 0 && totalRenewal12 !== totalCurrent12) {
-    const pctRenVals = roles.map((_, i) => {
-      if (i === currentIdx) return "—";
-      return fmtDeltaPct(totalProposed12[i] - totalRenewal12, totalRenewal12);
-    });
-    const r_pctRen = sumWs.addRow(["% vs Renewal", ...pctRenVals]);
-    styleDataRow(r_pctRen, roles, sumBestIdx, true, { deltaValues: pctRenVals });
+  // Always show renewal delta rows — same structure on every sheet regardless of whether
+  // renewal rate changed. When flat, alt deltas vs renewal are still meaningful.
+  const sumRenBaseline = totalRenewal12 > 0 ? totalRenewal12 : totalCurrent12;
+  const pctRenVals = roles.map((_, i) => {
+    if (i === currentIdx) return "—";
+    return fmtDeltaPct(totalProposed12[i] - sumRenBaseline, sumRenBaseline);
+  });
+  const r_pctRen = sumWs.addRow(["% vs Renewal", ...pctRenVals]);
+  styleDataRow(r_pctRen, roles, sumBestIdx, true, { deltaValues: pctRenVals });
 
-    const dolRenVals = roles.map((_, i) => {
-      if (i === currentIdx) return "—";
-      return fmtDelta$(totalProposed12[i] - totalRenewal12);
-    });
-    const r_dolRen = sumWs.addRow(["$ vs Renewal", ...dolRenVals]);
-    styleDataRow(r_dolRen, roles, sumBestIdx, false, { deltaValues: dolRenVals });
-  }
+  const dolRenVals = roles.map((_, i) => {
+    if (i === currentIdx) return "—";
+    return fmtDelta$(totalProposed12[i] - sumRenBaseline);
+  });
+  const r_dolRen = sumWs.addRow(["$ vs Renewal", ...dolRenVals]);
+  styleDataRow(r_dolRen, roles, sumBestIdx, false, { deltaValues: dolRenVals });
 
   addFooterRow(sumWs, analysis, totalCols);
   } // end if planEntries.length >= 2
@@ -1271,21 +1272,22 @@ export async function exportToExcel(
     });
     addPremVals("$ vs Current", dolCurVals, { deltaVals: dolCurVals, isBold: true, emphasis: true });
 
-    if (renewal12 > 0 && renewal12 !== current12) {
-      const pctRenVals = dispCols.map(dc => {
-        if (dc.kind === "current" || dc.kind === "renewal") return "—";
-        const prop = calcMonthlyAlt(plans[dc.roleIdx], p0) * 12;
-        return prop && renewal12 ? fmtDeltaPct(prop - renewal12, renewal12) : "—";
-      });
-      addPremVals("% vs Renewal", pctRenVals, { deltaVals: pctRenVals, isBold: true });
+    // Always show renewal delta rows so every sheet has the same premium summary structure.
+    // When renewal === current (carrier held flat), the alt deltas vs renewal are still useful.
+    const renBaseline12 = renewal12 > 0 ? renewal12 : current12;
+    const pctRenVals = dispCols.map(dc => {
+      if (dc.kind === "current" || dc.kind === "renewal") return "—";
+      const prop = calcMonthlyAlt(plans[dc.roleIdx], p0) * 12;
+      return prop && renBaseline12 ? fmtDeltaPct(prop - renBaseline12, renBaseline12) : "—";
+    });
+    addPremVals("% vs Renewal", pctRenVals, { deltaVals: pctRenVals, isBold: true });
 
-      const dolRenVals = dispCols.map(dc => {
-        if (dc.kind === "current" || dc.kind === "renewal") return "—";
-        const prop = calcMonthlyAlt(plans[dc.roleIdx], p0) * 12;
-        return prop && renewal12 ? fmtDelta$(prop - renewal12) : "—";
-      });
-      addPremVals("$ vs Renewal", dolRenVals, { deltaVals: dolRenVals, isBold: true });
-    }
+    const dolRenVals = dispCols.map(dc => {
+      if (dc.kind === "current" || dc.kind === "renewal") return "—";
+      const prop = calcMonthlyAlt(plans[dc.roleIdx], p0) * 12;
+      return prop && renBaseline12 ? fmtDelta$(prop - renBaseline12) : "—";
+    });
+    addPremVals("$ vs Renewal", dolRenVals, { deltaVals: dolRenVals, isBold: true });
 
     addFooterRow(ws, analysis, sheetTotalCols);
   }
