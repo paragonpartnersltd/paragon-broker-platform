@@ -319,8 +319,10 @@ function formatLongDate(dateStr: string | null | undefined): string | null {
   return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
-function applyHeaderRows(ws: ExcelJS.Worksheet, analysis: QuoteAnalysis, totalCols: number) {
-  const headerTitle = `${analysis.groupName} — Plan Analysis`;
+function applyHeaderRows(ws: ExcelJS.Worksheet, analysis: QuoteAnalysis, totalCols: number, sheetTitle?: string) {
+  const headerTitle = sheetTitle
+    ? `${analysis.groupName} — ${sheetTitle}`
+    : `${analysis.groupName} — Plan Analysis`;
   const brokerLine = [analysis.brokerName, analysis.brokerageName].filter(Boolean).join(", ");
   const metaParts = [
     analysis.effectiveDate ? `Effective: ${formatLongDate(analysis.effectiveDate)}` : null,
@@ -473,7 +475,7 @@ function addCoverSheet(
   }
   const lineLabels = sortedCoverageTypes.map(ct => COVERAGE_TYPES.find(c => c.value === ct)?.label ?? ct);
   const linesStr = lineLabels.join(", ");
-  const ctSubtitle = lineLabels.length === 1 ? `${lineLabels[0]} Plan Analysis` : "Benefits Plan Analysis";
+  const ctSubtitle = lineLabels.length === 1 ? `${lineLabels[0]} Plan Analysis` : "Renewal Analysis";
   const effStr = analysis.effectiveDate ? `  ·  Effective ${formatLongDate(analysis.effectiveDate)}` : "";
   const subtitle = `${ctSubtitle}${effStr}`;
   const brokerName = analysis.brokerName ?? "";
@@ -671,13 +673,30 @@ export async function exportToExcel(
     }
   );
 
-  const planEntries: { ct: string; planNum: number; label: string }[] = [];
+  const planEntries: { ct: string; planNum: number; label: string; headerTitle: string }[] = [];
   for (const ct of sortedCoverageTypes) {
     const ctLabel = COVERAGE_TYPES.find(c => c.value === ct)?.label ?? ct;
     const nums = getPlanNumbers(analysis.plans, ct);
     for (const planNum of nums) {
-      const label = nums.length > 1 ? `${ctLabel} Plan ${planNum}` : ctLabel;
-      planEntries.push({ ct, planNum, label });
+      const plansForSlot = roles.map(r => getPlan(analysis.plans, ct, planNum, r));
+      let label: string;
+      let headerTitle: string;
+      if (ct === "dental") {
+        // Name the tab after the plan type when it's DHMO; otherwise use generic numbering
+        const isDhmo = plansForSlot.some(p => /dhmo/i.test(String(p?.planType ?? "")));
+        label      = isDhmo ? "DHMO" : (nums.length > 1 ? `Dental Plan ${planNum}` : "Dental");
+        headerTitle = isDhmo ? "Dental DHMO" : label;
+      } else if (ct === "life") {
+        label       = "Basic Life AD&D";
+        headerTitle = "Group Basic Life and AD&D";
+      } else if (ct === "vol_life") {
+        label       = "Voluntary Life";
+        headerTitle = "Voluntary Life and AD&D";
+      } else {
+        label       = nums.length > 1 ? `${ctLabel} Plan ${planNum}` : ctLabel;
+        headerTitle = label;
+      }
+      planEntries.push({ ct, planNum, label, headerTitle });
     }
   }
 
@@ -830,7 +849,7 @@ export async function exportToExcel(
   type DispKind = "current" | "renewal" | "alt";
   interface DispCol { kind: DispKind; roleIdx: number; role: string }
 
-  for (const { ct, planNum, label } of planEntries) {
+  for (const { ct, planNum, label, headerTitle } of planEntries) {
     const fields = (COVERAGE_PLAN_FIELDS[ct] ?? []).filter(
       f => !["rateGuarantee","class1Label","class1Benefit","class1Maximum","class1GI","class2Label","class2Benefit","class2Maximum","class2GI"].includes(f.key)
     );
@@ -861,7 +880,7 @@ export async function exportToExcel(
     ];
     ws.pageSetup = { orientation: "landscape", fitToPage: false, printTitlesRow: "1:2", margins: { left: 0.4, right: 0.4, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } };
 
-    applyHeaderRows(ws, analysis, sheetTotalCols);
+    applyHeaderRows(ws, analysis, sheetTotalCols, headerTitle);
 
     // ── Logo row (white, tall) ──
     const LOGO_ROW_H_PT = 54;
@@ -1114,32 +1133,85 @@ export async function exportToExcel(
     // ── ENROLLMENT & RATES ──
     addSectionDivider(ws, "Enrollment & Rates", sheetTotalCols);
     const isComposite = COMPOSITE_COVERAGE_TYPES.has(ct);
-    const tierEntries = !isComposite
-      ? Object.entries(TIER_LABELS_FULL)
-      : [["single", ct === "std" ? "Wkly Benefit Volume" : ct === "life" || ct === "vol_life" ? "Benefit Volume" : ct === "ltd" ? "Monthly Payroll" : "Enrolled Lives"] as [string, string]];
 
     odd = false;
-    for (const [tierKey, tierLabel] of tierEntries) {
+    if (isComposite) {
+      // Composite coverage types (life, std, ltd, vol_life): show one Benefit Volume row with the
+      // actual dollar volume per column, then a separate Rate row — matching broker spreadsheet format.
       const srcPlan = plans[currentIdx >= 0 ? currentIdx : 0];
-      const enrollCount = volumeValXL(srcPlan, tierKey, ct);
-      const tierDisplayLabel = isComposite
-        ? tierLabel
-        : enrollCount !== "—" ? `${tierLabel} (${enrollCount})` : tierLabel;
+      const tierKey = "single";
+      const tierLabel = ct === "std" ? "Wkly Benefit Volume"
+        : (ct === "life" || ct === "vol_life") ? "Benefit Volume"
+        : ct === "ltd" ? "Monthly Payroll"
+        : "Enrolled Lives";
 
-      // Write actual numbers (not formatted strings) so Excel won't flag "Number Stored as Text"
-      const rateNums = dispCols.map(dc => {
+      // Show enrolled count in parentheses from the source (current) plan
+      const srcTier = (srcPlan?.tiers as any)?.[tierKey];
+      const liveCount = parseInt(String(srcTier?.count ?? "")) || 0;
+      const volumeLabel = liveCount > 0 ? `${tierLabel} (${liveCount})` : tierLabel;
+
+      // Volume dollar amount per column (renewal uses same group volume as current)
+      const getVol = (p: QuotePlan | undefined): number => {
+        const t = (p?.tiers as any)?.[tierKey];
+        if (ct === "life" || ct === "vol_life") return parseFloat(String(t?.lifeVolume ?? "")) || 0;
+        if (ct === "std") return parseFloat(String(t?.weeklyBenefitVolume ?? "")) || 0;
+        if (ct === "ltd") return parseFloat(String(t?.monthlyPayroll ?? "")) || 0;
+        return parseFloat(String(t?.count ?? "")) || 0;
+      };
+      const srcForVol = plans[currentIdx >= 0 ? currentIdx : 0];
+      const volVals = dispCols.map(dc => {
+        const p = dc.kind === "renewal" ? srcForVol : plans[dc.roleIdx];
+        const v = getVol(p);
+        return v > 0 ? v : "—";
+      });
+      const volRow = ws.addRow([volumeLabel, ...volVals]);
+      for (let ci = 0; ci < dispCols.length; ci++) {
+        const cell = volRow.getCell(ci + 2);
+        if (typeof cell.value === "number") cell.numFmt = '"$"#,##0.00';
+      }
+      styleRow(volRow, odd);
+      odd = !odd;
+
+      // Rate row — reads from tiers.single so it always shows even when planData fields are blank
+      const rateLabel = (ct === "life" || ct === "vol_life") ? "Rate (per $1,000)"
+        : ct === "std" ? "Rate (per $10 Benefit)"
+        : ct === "ltd" ? "Rate (per $100 Payroll)"
+        : "Rate";
+      const rateVals = dispCols.map(dc => {
         const p = plans[dc.roleIdx];
         if (dc.kind === "current") return rateNum(p, tierKey, "currentRate");
         if (dc.kind === "renewal") return rateNum(p, tierKey, "renewalRate");
         return rateNumAlt(p, tierKey);
       });
-      const row = ws.addRow([tierDisplayLabel, ...rateNums.map(n => n > 0 ? n : "—")]);
+      const rateRow = ws.addRow([rateLabel, ...rateVals.map(n => n > 0 ? n : "—")]);
       for (let ci = 0; ci < dispCols.length; ci++) {
-        const cell = row.getCell(ci + 2);
-        if (typeof cell.value === "number") cell.numFmt = '"$"#,##0.00';
+        const cell = rateRow.getCell(ci + 2);
+        if (typeof cell.value === "number") cell.numFmt = '"$"#,##0.000000';
       }
-      styleRow(row, odd);
+      styleRow(rateRow, odd);
       odd = !odd;
+    } else {
+      // Non-composite: one row per tier with rate values and enrollment count in label
+      for (const [tierKey, tierLabel] of Object.entries(TIER_LABELS_FULL)) {
+        const srcPlan = plans[currentIdx >= 0 ? currentIdx : 0];
+        const enrollCount = volumeValXL(srcPlan, tierKey, ct);
+        const tierDisplayLabel = enrollCount !== "—" ? `${tierLabel} (${enrollCount})` : tierLabel;
+
+        // Write actual numbers (not formatted strings) so Excel won't flag "Number Stored as Text"
+        const rateNums = dispCols.map(dc => {
+          const p = plans[dc.roleIdx];
+          if (dc.kind === "current") return rateNum(p, tierKey, "currentRate");
+          if (dc.kind === "renewal") return rateNum(p, tierKey, "renewalRate");
+          return rateNumAlt(p, tierKey);
+        });
+        const row = ws.addRow([tierDisplayLabel, ...rateNums.map(n => n > 0 ? n : "—")]);
+        for (let ci = 0; ci < dispCols.length; ci++) {
+          const cell = row.getCell(ci + 2);
+          if (typeof cell.value === "number") cell.numFmt = '"$"#,##0.00';
+        }
+        styleRow(row, odd);
+        odd = !odd;
+      }
     }
 
     // ── PREMIUM SUMMARY ──
@@ -1209,7 +1281,7 @@ export async function exportToExcel(
 
       const dolRenVals = dispCols.map(dc => {
         if (dc.kind === "current" || dc.kind === "renewal") return "—";
-        const prop = calcMonthlyAlt(plans[dc.roleIdx]) * 12;
+        const prop = calcMonthlyAlt(plans[dc.roleIdx], p0) * 12;
         return prop && renewal12 ? fmtDelta$(prop - renewal12) : "—";
       });
       addPremVals("$ vs Renewal", dolRenVals, { deltaVals: dolRenVals, isBold: true });
