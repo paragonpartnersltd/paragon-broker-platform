@@ -707,16 +707,32 @@ export async function exportToExcel(
 
   // ── Summary Sheet (only when 2+ coverage lines) ──
   if (planEntries.length >= 2) {
+  // Mirror the per-sheet dispCols pattern: "current" role → two equal-width sub-columns
+  // (Current | Renewal), each 16 wide, matching the alt-column width of 32.
+  type SumDispCol = { kind: "current" | "renewal" | "alt"; roleIdx: number; role: string };
+  const sumDispCols: SumDispCol[] = [];
+  for (let i = 0; i < roles.length; i++) {
+    if (roles[i] === "current") {
+      sumDispCols.push({ kind: "current", roleIdx: i, role: "current" });
+      sumDispCols.push({ kind: "renewal", roleIdx: i, role: "current" });
+    } else {
+      sumDispCols.push({ kind: "alt", roleIdx: i, role: roles[i] });
+    }
+  }
+  const sumTotalCols = 1 + sumDispCols.length;
+
   const sumWs = wb.addWorksheet("Summary", { views: [{ showGridLines: false }] });
-  sumWs.columns = [{ width: 38 }, ...roles.map(r => ({ width: r === "current" ? 28 : 32 }))];
+  sumWs.columns = [
+    { width: 38 },
+    ...sumDispCols.map(dc => ({ width: dc.kind === "current" || dc.kind === "renewal" ? 16 : 32 })),
+  ];
   sumWs.pageSetup = { orientation: "landscape", fitToPage: false, printTitlesRow: "1:2", margins: { left: 0.4, right: 0.4, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } };
+  applyHeaderRows(sumWs, analysis, sumTotalCols, "Financial Summary");
 
-  applyHeaderRows(sumWs, analysis, totalCols);
-
+  // ── Accumulate totals ──
   let totalCurrent12 = 0;
   let totalRenewal12 = 0;
   const totalProposed12: number[] = roles.map(() => 0);
-
   for (const { ct, planNum } of planEntries) {
     const plans = roles.map(r => getPlan(analysis.plans, ct, planNum, r));
     const p0 = currentIdx >= 0 ? plans[currentIdx] : plans[0];
@@ -729,121 +745,160 @@ export async function exportToExcel(
     });
   }
 
-  const sumPlans = roles.map((_, i) => {
-    if (i === currentIdx) return planEntries.length > 0 ? ({ tiers: {} } as any) : undefined;
-    return totalProposed12[i] > 0 ? ({ tiers: {} } as any) : undefined;
-  });
-  const sumBestIdx = (() => {
-    let best = -1, bestVal = Infinity;
-    for (let i = 0; i < roles.length; i++) {
-      if (i === currentIdx) continue;
-      if (totalProposed12[i] > 0 && totalProposed12[i] < bestVal) {
-        bestVal = totalProposed12[i];
-        best = i;
-      }
-    }
-    return best;
-  })();
-
-  addSectionDivider(sumWs, "Annual Premium by Coverage Line", totalCols);
-
-  const colHdrRow = sumWs.addRow(["Coverage Line", ...roles.map((r, i) => {
-    const base = ROLE_META[r]?.label ?? r;
-    return i === sumBestIdx ? `${base}  \u2605 Rec.` : base;
-  })]);
-  colHdrRow.height = 24;
+  // Best alt (lowest annual cost vs current)
+  let sumBestRoleIdx = -1, sumBestRoleVal = Infinity;
   for (let i = 0; i < roles.length; i++) {
-    const cell = colHdrRow.getCell(i + 2);
-    cell.font = { name: "Aptos", size: 11, bold: true, color: { argb: i === sumBestIdx ? "FF065F46" : "FF1A202C" } };
-    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFAFAFA" } };
-    cell.alignment = { horizontal: "center", vertical: "middle" };
-    cell.border = { ...defaultBorders };
+    if (i === currentIdx) continue;
+    if (totalProposed12[i] > 0 && totalProposed12[i] < sumBestRoleVal) {
+      sumBestRoleVal = totalProposed12[i];
+      sumBestRoleIdx = i;
+    }
   }
-  colHdrRow.getCell(1).font = { name: "Aptos", size: 11, bold: true, color: { argb: XL_LABEL_TX } };
-  colHdrRow.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: XL_SECT_BG } };
-  colHdrRow.getCell(1).alignment = { vertical: "middle", indent: 1 };
-  colHdrRow.getCell(1).border = defaultBorders;
+  const sumBestDispIdx = sumBestRoleIdx >= 0
+    ? sumDispCols.findIndex(c => c.kind === "alt" && c.roleIdx === sumBestRoleIdx)
+    : -1;
 
-  let rowOdd = false;
+  // ── Per-row helpers ──
   const SUM_CURRENCY_FMT = '"$"#,##0.00';
-  const applySumCurrencyFmt = (row: ExcelJS.Row) => {
-    for (let i = 0; i < roles.length; i++) {
+  const applySumFmt = (row: ExcelJS.Row) => {
+    for (let i = 0; i < sumDispCols.length; i++) {
       const cell = row.getCell(i + 2);
       if (typeof cell.value === "number") cell.numFmt = SUM_CURRENCY_FMT;
     }
   };
 
+  const styleSumRow = (
+    row: ExcelJS.Row,
+    isOdd: boolean,
+    opts?: { deltaVals?: (string | null | undefined)[]; isBold?: boolean; emphasis?: boolean }
+  ) => {
+    row.height = opts?.emphasis ? 26 : 24;
+    const lc = row.getCell(1);
+    lc.font = { name: "Aptos", size: 11, bold: opts?.isBold || opts?.emphasis, color: { argb: XL_LABEL_TX } };
+    lc.fill = { type: "pattern", pattern: "solid", fgColor: { argb: opts?.emphasis ? "FFEEF2F7" : (isOdd ? XL_ALT_ROW : XL_WHITE) } };
+    lc.border = { ...defaultBorders };
+    lc.alignment = { vertical: "middle", indent: 1 };
+    for (let i = 0; i < sumDispCols.length; i++) {
+      const cell = row.getCell(i + 2);
+      const isBest = i === sumBestDispIdx;
+      const fillColor = opts?.emphasis ? "FFEEF2F7" : (isOdd ? XL_ALT_ROW : XL_WHITE);
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillColor } };
+      cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+      let fontColor = "FF1A202C";
+      let isNull = false;
+      if (opts?.deltaVals) {
+        const dv = opts.deltaVals[i];
+        if (dv && (dv.startsWith("-") || dv.startsWith("-$"))) fontColor = XL_SAVE;
+        else if (dv && dv.startsWith("+") && dv !== "+$0" && dv !== "+0.0%") fontColor = XL_INCR;
+        else if (dv === "No change" || dv === "—") { fontColor = XL_MUTED; isNull = true; }
+      } else if (cell.value === "—") { fontColor = XL_MUTED; isNull = true; }
+      cell.font = { name: "Aptos", size: 11, bold: opts?.isBold || opts?.emphasis, italic: isNull, color: { argb: fontColor } };
+      const b: Partial<ExcelJS.Borders> = { ...defaultBorders };
+      if (isBest) b.left = bestLeftBorder;
+      cell.border = b;
+    }
+  };
+
+  // ── Section header: Annual Premium by Coverage Line ──
+  addSectionDivider(sumWs, "Annual Premium by Coverage Line", sumTotalCols);
+
+  // ── Column header row ──
+  const colHdrRow = sumWs.addRow(["Coverage Line", ...sumDispCols.map((dc, i) => {
+    if (dc.kind === "current") return "Current";
+    if (dc.kind === "renewal") return "Renewal";
+    const base = ROLE_META[dc.role]?.label ?? dc.role;
+    return i === sumBestDispIdx ? `${base}  \u2605 Rec.` : base;
+  })]);
+  colHdrRow.height = 24;
+  colHdrRow.getCell(1).font = { name: "Aptos", size: 11, bold: true, color: { argb: XL_LABEL_TX } };
+  colHdrRow.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: XL_SECT_BG } };
+  colHdrRow.getCell(1).alignment = { vertical: "middle", indent: 1 };
+  colHdrRow.getCell(1).border = defaultBorders;
+  for (let i = 0; i < sumDispCols.length; i++) {
+    const cell = colHdrRow.getCell(i + 2);
+    cell.font = { name: "Aptos", size: 11, bold: true, color: { argb: i === sumBestDispIdx ? "FF065F46" : "FF1A202C" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFAFAFA" } };
+    cell.alignment = { horizontal: "center", vertical: "middle" };
+    cell.border = { ...defaultBorders };
+  }
+
+  // ── Coverage line data rows ──
+  let rowOdd = false;
   for (const { ct, planNum, label } of planEntries) {
     const plans = roles.map(r => getPlan(analysis.plans, ct, planNum, r));
-    const vals: (string | number)[] = roles.map((_, i) => {
-      if (i === currentIdx) {
-        const p0 = plans[i];
-        const c = calcMonthly(p0, "currentRate") * 12;
-        const r = calcMonthly(p0, "renewalRate") * 12;
-        // Compound "current → renewal" must stay as text; single values use real numbers
-        if (c > 0 || r > 0) return r > 0 && c > 0 && r !== c ? `${formatCurrency(c)} → ${formatCurrency(r)}` : (r || c);
-        const hasAnyRate = p0 && Object.values(p0.tiers as any).some((t: any) => (t?.currentRate ?? 0) > 0 || (t?.renewalRate ?? 0) > 0);
-        return hasAnyRate ? "See Rates" : "—";
+    const p0 = currentIdx >= 0 ? plans[currentIdx] : plans[0];
+    const curr12 = calcMonthly(p0, "currentRate") * 12;
+    const ren12  = calcMonthly(p0, "renewalRate") * 12;
+    const vals: (string | number)[] = sumDispCols.map(dc => {
+      if (dc.kind === "current") return curr12 > 0 ? curr12 : "—";
+      if (dc.kind === "renewal") {
+        const r = ren12 > 0 ? ren12 : curr12;
+        return r > 0 ? r : "—";
       }
-      const prop12 = calcMonthlyAlt(plans[i], currentIdx >= 0 ? plans[currentIdx] : plans[0]) * 12;
+      const prop12 = calcMonthlyAlt(plans[dc.roleIdx], p0) * 12;
       if (prop12 > 0) return prop12;
-      return hasAnyAltRate(plans[i]) ? "See Rates" : "—";
+      return hasAnyAltRate(plans[dc.roleIdx]) ? "See Rates" : "—";
     });
     const row = sumWs.addRow([label, ...vals]);
-    applySumCurrencyFmt(row);
-    styleDataRow(row, roles, sumBestIdx, rowOdd);
+    applySumFmt(row);
+    styleSumRow(row, rowOdd);
     rowOdd = !rowOdd;
   }
 
-  addSectionDivider(sumWs, "Total Annual Premium", totalCols);
-
-  const totVals: (string | number)[] = roles.map((_, i) => {
-    if (i === currentIdx) {
-      if (!totalCurrent12 && !totalRenewal12) return "—";
-      return totalRenewal12 > 0 && totalCurrent12 > 0 && totalRenewal12 !== totalCurrent12
-        ? `${formatCurrency(totalCurrent12)} → ${formatCurrency(totalRenewal12)}`
-        : (totalRenewal12 || totalCurrent12);
+  // ── Total Annual Premium ──
+  addSectionDivider(sumWs, "Total Annual Premium", sumTotalCols);
+  const totVals: (string | number)[] = sumDispCols.map(dc => {
+    if (dc.kind === "current") return totalCurrent12 > 0 ? totalCurrent12 : "—";
+    if (dc.kind === "renewal") {
+      const r = totalRenewal12 > 0 ? totalRenewal12 : totalCurrent12;
+      return r > 0 ? r : "—";
     }
-    return totalProposed12[i] > 0 ? totalProposed12[i] : "—";
+    return totalProposed12[dc.roleIdx] > 0 ? totalProposed12[dc.roleIdx] : "—";
   });
   const totRow = sumWs.addRow(["Annual Total", ...totVals]);
-  applySumCurrencyFmt(totRow);
-  styleDataRow(totRow, roles, sumBestIdx, false, { isBold: true });
+  applySumFmt(totRow);
+  styleSumRow(totRow, false, { isBold: true });
 
-  const baselineCurrent = totalRenewal12 > 0 ? totalRenewal12 : totalCurrent12;
-
-  const pctCurrentVals = roles.map((_, i) => {
-    if (i === currentIdx) return fmtDeltaPct(totalRenewal12 - totalCurrent12, totalCurrent12);
-    return fmtDeltaPct(totalProposed12[i] - totalCurrent12, totalCurrent12);
+  // ── % vs Current ──
+  const pctCurVals = sumDispCols.map(dc => {
+    if (dc.kind === "current") return "—";
+    if (dc.kind === "renewal") return totalCurrent12 ? fmtDeltaPct(totalRenewal12 - totalCurrent12, totalCurrent12) : "—";
+    return totalProposed12[dc.roleIdx] && totalCurrent12
+      ? fmtDeltaPct(totalProposed12[dc.roleIdx] - totalCurrent12, totalCurrent12) : "—";
   });
-  const r_pctCur = sumWs.addRow(["% vs Current", ...pctCurrentVals]);
-  styleDataRow(r_pctCur, roles, sumBestIdx, true, { deltaValues: pctCurrentVals, emphasis: true });
+  const r_pctCur = sumWs.addRow(["% vs Current", ...pctCurVals]);
+  styleSumRow(r_pctCur, true, { deltaVals: pctCurVals, isBold: true, emphasis: true });
 
-  const dolCurrentVals = roles.map((_, i) => {
-    if (i === currentIdx) return fmtDelta$(totalRenewal12 - totalCurrent12);
-    return fmtDelta$(totalProposed12[i] - totalCurrent12);
+  // ── $ vs Current ──
+  const dolCurVals = sumDispCols.map(dc => {
+    if (dc.kind === "current") return "—";
+    if (dc.kind === "renewal") return totalCurrent12 ? fmtDelta$(totalRenewal12 - totalCurrent12) : "—";
+    return totalProposed12[dc.roleIdx] && totalCurrent12
+      ? fmtDelta$(totalProposed12[dc.roleIdx] - totalCurrent12) : "—";
   });
-  const r_dolCur = sumWs.addRow(["$ vs Current", ...dolCurrentVals]);
-  styleDataRow(r_dolCur, roles, sumBestIdx, false, { deltaValues: dolCurrentVals, emphasis: true });
+  const r_dolCur = sumWs.addRow(["$ vs Current", ...dolCurVals]);
+  styleSumRow(r_dolCur, false, { deltaVals: dolCurVals, isBold: true, emphasis: true });
 
-  // Always show renewal delta rows — same structure on every sheet regardless of whether
-  // renewal rate changed. When flat, alt deltas vs renewal are still meaningful.
+  // ── % vs Renewal (always shown for structural consistency) ──
   const sumRenBaseline = totalRenewal12 > 0 ? totalRenewal12 : totalCurrent12;
-  const pctRenVals = roles.map((_, i) => {
-    if (i === currentIdx) return "—";
-    return fmtDeltaPct(totalProposed12[i] - sumRenBaseline, sumRenBaseline);
+  const pctRenVals = sumDispCols.map(dc => {
+    if (dc.kind === "current" || dc.kind === "renewal") return "—";
+    return totalProposed12[dc.roleIdx] && sumRenBaseline
+      ? fmtDeltaPct(totalProposed12[dc.roleIdx] - sumRenBaseline, sumRenBaseline) : "—";
   });
   const r_pctRen = sumWs.addRow(["% vs Renewal", ...pctRenVals]);
-  styleDataRow(r_pctRen, roles, sumBestIdx, true, { deltaValues: pctRenVals });
+  styleSumRow(r_pctRen, true, { deltaVals: pctRenVals, isBold: true });
 
-  const dolRenVals = roles.map((_, i) => {
-    if (i === currentIdx) return "—";
-    return fmtDelta$(totalProposed12[i] - sumRenBaseline);
+  // ── $ vs Renewal ──
+  const dolRenVals = sumDispCols.map(dc => {
+    if (dc.kind === "current" || dc.kind === "renewal") return "—";
+    return totalProposed12[dc.roleIdx] && sumRenBaseline
+      ? fmtDelta$(totalProposed12[dc.roleIdx] - sumRenBaseline) : "—";
   });
   const r_dolRen = sumWs.addRow(["$ vs Renewal", ...dolRenVals]);
-  styleDataRow(r_dolRen, roles, sumBestIdx, false, { deltaValues: dolRenVals });
+  styleSumRow(r_dolRen, false, { deltaVals: dolRenVals, isBold: true });
 
-  addFooterRow(sumWs, analysis, totalCols);
+  addFooterRow(sumWs, analysis, sumTotalCols);
   } // end if planEntries.length >= 2
 
   // ── Coverage Line Sheets ──
